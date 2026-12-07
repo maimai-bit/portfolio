@@ -58,7 +58,9 @@ class ProjectCard extends HTMLElement {
     details.className = "project-description";
     details.textContent = description;
 
-    article.append(visual, title, details);
+    article.append(visual, title);
+
+    if (description) article.append(details);
 
     this.append(article);
   }
