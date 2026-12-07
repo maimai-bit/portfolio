@@ -25,23 +25,38 @@ body {
 body.scene-page {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(20, 20, 20, 0.045) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(20, 20, 20, 0.04) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Top header with Maikelly's existing hand-drawn signature */
+/* Homepage full-viewport centering (equal outer margins around header + scene + menu) */
+
+body.scene-home {
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3vh, 36px) 0;
+}
+
+/* Subpage top header (used on about, contact, web) */
 
 .scene-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: clamp(16px, 2vw, 26px) 20px 6px;
+  padding: clamp(16px, 2.2vw, 26px) 20px 0;
   position: relative;
-  z-index: 1;
+  z-index: 12;
+  transition: opacity 0.34s ease;
+}
+
+body.scene-home .scene-header {
+  padding: 14px 20px 0;
 }
 
 .scene-logo {
@@ -55,39 +70,35 @@ body.scene-page {
 
 .scene-logo img {
   display: block;
-  width: clamp(220px, 28vw, 390px);
+  width: clamp(210px, 28vw, 360px);
   height: auto;
 }
 
-.scene-hint {
-  margin: 0;
-  font-size: clamp(0.75rem, 1vw, 0.9rem);
-  color: var(--muted);
-  letter-spacing: 0.4px;
-  text-align: center;
-}
-
-/* Main interactive desk stage */
+/* Main interactive room + desk stage */
 
 .desk-stage-wrap {
-  flex: 1;
+  width: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: clamp(32px, 4.5vw, 52px) clamp(12px, 3vw, 36px) clamp(20px, 3vw, 36px);
+  padding: clamp(16px, 2.4vw, 30px) clamp(10px, 2.5vw, 28px) 0;
   position: relative;
   z-index: 10;
 }
 
 .desk-stage {
   position: relative;
-  width: min(860px, 100%);
-  aspect-ratio: 960 / 605;
+  width: min(860px, 98vw);
+  max-height: 78vh;
+  aspect-ratio: 880 / 590;
+  margin: 0 auto;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transform-origin: 31% 46%;
+  transition: transform 0.68s cubic-bezier(0.32, 0.04, 0.18, 1);
 }
 
-/* Hand-drawn room + table backdrop */
+/* Hand-drawn room + shelf + desk backdrop */
 
 .desk-backdrop {
   position: absolute;
@@ -98,7 +109,27 @@ body.scene-page {
   overflow: visible;
 }
 
-/* Base interactive desk item */
+/* Non-clickable decorative storytelling props */
+
+.desk-prop {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  z-index: 5;
+  transition:
+    transform 0.58s cubic-bezier(0.32, 0.04, 0.18, 1),
+    opacity 0.35s ease;
+}
+
+.desk-prop svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Base interactive desk item (only clickable items use this class) */
 
 .desk-item {
   position: absolute;
@@ -112,11 +143,12 @@ body.scene-page {
   color: var(--ink);
   transform-origin: center bottom;
   will-change: transform;
-  z-index: 5;
+  z-index: 7;
   transform: translate3d(0, 0, 0) rotate(var(--rest-rot, 0deg));
   transition:
     transform 0.24s ease-out,
-    filter 0.24s ease;
+    filter 0.24s ease,
+    opacity 0.35s ease;
 }
 
 .desk-item:focus-visible {
@@ -130,23 +162,21 @@ body.scene-page {
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 6px 0 rgba(20, 20, 20, 0.05));
+  filter: drop-shadow(0 4px 0 rgba(20, 20, 20, 0.04));
   transition: filter 0.24s ease;
 }
 
 /* Subtle lift on hover */
 
 .desk-item:hover,
-.desk-item:focus-visible,
-.desk-item.is-open {
-  z-index: 15;
-  transform: translate3d(0, -8px, 0) rotate(var(--rest-rot, 0deg));
+.desk-item:focus-visible {
+  z-index: 18;
+  transform: translate3d(0, -6px, 0) rotate(var(--rest-rot, 0deg));
 }
 
 .desk-item:hover svg,
-.desk-item:focus-visible svg,
-.desk-item.is-open svg {
-  filter: url(#scribble-boil) drop-shadow(3px 10px 0 rgba(20, 20, 20, 0.1));
+.desk-item:focus-visible svg {
+  filter: url(#scribble-boil) drop-shadow(2px 8px 0 rgba(20, 20, 20, 0.1));
 }
 
 .desk-item:active {
@@ -159,7 +189,7 @@ body.scene-page {
 .item-tag {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 8px);
   transform: translateX(-50%) translateY(8px) scale(0.86) rotate(-2deg);
   opacity: 0;
   pointer-events: none;
@@ -167,10 +197,10 @@ body.scene-page {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: clamp(0.74rem, 1.05vw, 0.92rem);
+  font-size: clamp(0.7rem, 0.95vw, 0.86rem);
   font-weight: 700;
   letter-spacing: 0.4px;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border: 2px solid var(--ink);
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   box-shadow: 3px 4px 0 var(--ink);
@@ -181,65 +211,207 @@ body.scene-page {
 }
 
 .desk-item:hover .item-tag,
-.desk-item:focus-visible .item-tag,
-.desk-item.is-open .item-tag {
+.desk-item:focus-visible .item-tag {
   opacity: 1;
   transform: translateX(-50%) translateY(0) scale(1) rotate(-1.5deg);
 }
 
 /* =========================================================
-   Element placements on the table scene
+   Decorative non-clickable prop placements
    ========================================================= */
 
-/* 1. Laptop — Center hero (projects navigation) */
-.item-laptop {
-  left: 30%;
-  top: 1%;
-  width: 38%;
-  --rest-rot: -0.6deg;
-  --hover-rot: 1.8deg;
-  z-index: 7;
+/* Taped cute cat sketch frame on right wall */
+.prop-cat-frame {
+  left: 71.2%;
+  top: 9.7%;
+  width: 9.2%;
+  transform: rotate(2deg);
+  z-index: 5;
 }
 
-/* 2. Photo booth strip — Left side of desk (about page) */
-.item-photobooth {
-  left: 11%;
-  top: 15%;
-  width: 14.5%;
-  --rest-rot: -7deg;
-  --hover-rot: -11deg;
-  z-index: 8;
-}
-
-/* 3. Certificate — Back right of desk (curriculum / CV) */
-.item-certificate {
-  left: 69%;
-  top: 11.5%;
-  width: 22%;
-  --rest-rot: 4.2deg;
-  --hover-rot: 7.5deg;
+/* Owala bottle + 3-tier hexagonal pencil organizer tucked cleanly inside the table */
+.prop-desk-tools {
+  left: 28.4%;
+  top: 23.2%;
+  width: 11.4%;
   z-index: 6;
 }
 
-/* 4. Sleeping Cat — Front right on the desk (cozy interactive companion) */
-.item-cat {
-  left: 56%;
-  top: 48.5%;
-  width: 29%;
+/* =========================================================
+   Clickable item placements matching your hand-drawn room sketch
+   ========================================================= */
+
+/* 1. Left Wall Framed Certificate — Credentials / CV PDF */
+.item-certificate {
+  left: 23.6%;
+  top: 4%;
+  width: 15.4%;
+  --rest-rot: -1.2deg;
+  z-index: 7;
+}
+
+/* 2. Right Wall Photo Booth Strip — About page */
+.item-photobooth {
+  left: 63.8%;
+  top: 4.1%;
+  width: 5.9%;
+  --rest-rot: -1deg;
+  z-index: 7;
+}
+
+/* 3. Center Laptop (with Sonny Angel hipper + "DELIVER AMAZING WORK") — Web projects */
+.item-laptop {
+  left: 38.2%;
+  top: 15.8%;
+  width: 24.8%;
   --rest-rot: 0deg;
-  --hover-rot: -2.2deg;
+  z-index: 8;
+}
+
+/* 4. Front-Left Closed Spiral Notebook — Graphic projects (zooms into table & opens top-down book) */
+.item-book {
+  left: 23.2%;
+  top: 40.4%;
+  width: 14.2%;
+  --rest-rot: 0deg;
   z-index: 9;
 }
 
-/* 5. Buzzing Flip Phone — Front left on the desk (contact page) */
-.item-phone {
-  left: 27%;
-  top: 43%;
-  width: 15.8%;
+.item-book .item-tag {
+  transform: translateX(-50%) translateY(8px) scale(0.86);
+}
+
+.item-book:hover .item-tag,
+.item-book:focus-visible .item-tag {
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* 5. Back-Right Sleeping Cat — Cozy interactive companion (no hover lift/tag) */
+.item-cat {
+  left: 62.4%;
+  top: 27.9%;
+  width: 14.2%;
   --rest-rot: 0deg;
-  --hover-rot: -5deg;
   z-index: 9;
 }
+
+.item-cat:hover,
+.item-cat:focus-visible,
+.item-cat:active {
+  z-index: 9;
+  transform: translate3d(0, 0, 0) rotate(var(--rest-rot, 0deg));
+}
+
+.item-cat:hover svg,
+.item-cat:focus-visible svg {
+  filter: drop-shadow(0 4px 0 rgba(20, 20, 20, 0.04));
+}
+
+/* 6. Front-Right Flip Phone — Sitting on its flat keypad base facing left (Contact page) */
+.item-phone {
+  left: 61.6%;
+  top: 40.5%;
+  width: 9.8%;
+  --rest-rot: 0deg;
+  z-index: 10;
+}
+
+.item-phone .item-tag {
+  transform: translateX(-50%) translateY(8px) scale(0.86);
+}
+
+.item-phone:hover .item-tag,
+.item-phone:focus-visible .item-tag {
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+/* =========================================================
+   Under-desk Menu ("MENU HERE" between the two tall legs)
+   ========================================================= */
+
+.desk-under-menu {
+  position: absolute;
+  left: 50%;
+  top: 94%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding: 6px 18px;
+  font-size: clamp(0.76rem, 1.15vw, 0.96rem);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  white-space: nowrap;
+  z-index: 12;
+  transition: opacity 0.32s ease;
+}
+
+.desk-under-menu a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 2px 3px;
+  border-bottom: 1.5px solid transparent;
+  transition: border-color 0.2s ease, transform 0.3s var(--spring);
+  display: inline-block;
+}
+
+.desk-under-menu a:hover,
+.desk-under-menu a:focus-visible {
+  border-bottom-color: var(--ink);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* =========================================================
+   Camera Zoom-In onto the Table when the Sketchbook Opens
+   ========================================================= */
+
+body.is-book-open {
+  overflow: hidden;
+}
+
+body.is-book-open .desk-stage {
+  transform: scale(2.15);
+}
+
+body.is-book-open .scene-header,
+body.is-book-open .desk-under-menu {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.is-book-open .desk-item,
+body.is-book-open .desk-prop {
+  pointer-events: none;
+}
+
+body.is-book-open .item-book {
+  opacity: 0;
+}
+
+/* Gently nudge items right around the front-left table spot so the top-down open book sits cleanly on crisp full-ink desk */
+body.is-book-open .prop-desk-tools {
+  transform: translate(-18%, -18%);
+}
+
+body.is-book-open .item-laptop {
+  transform: translate3d(14%, -14%, 0);
+}
+
+body.is-book-open .item-phone {
+  transform: translate3d(26%, 6%, 0) rotate(var(--rest-rot, 0deg));
+}
+
+body.is-book-open .item-cat {
+  transform: translate3d(24%, -6%, 0);
+}
+
+/* =========================================================
+   Phone buzz & message bubble
+   ========================================================= */
 
 .phone-buzz-lines {
   opacity: 0;
@@ -253,7 +425,7 @@ body.scene-page {
 .item-phone.is-buzzing:hover,
 .item-phone.is-buzzing:focus-visible {
   animation: none;
-  transform: translate3d(0, -8px, 0) rotate(var(--rest-rot, 0deg));
+  transform: translate3d(0, -6px, 0) rotate(var(--rest-rot, 0deg));
 }
 
 .item-phone.is-buzzing .phone-buzz-lines {
@@ -262,55 +434,55 @@ body.scene-page {
 
 @keyframes phone-buzz {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, -8deg));
+    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, 0deg));
   }
   6% {
-    transform: translate3d(-3px, -1px, 0) rotate(calc(var(--rest-rot, -8deg) - 2.5deg));
+    transform: translate3d(-2px, -1px, 0) rotate(calc(var(--rest-rot, 0deg) - 2.5deg));
   }
   12% {
-    transform: translate3d(3px, 1px, 0) rotate(calc(var(--rest-rot, -8deg) + 2.5deg));
+    transform: translate3d(2px, 1px, 0) rotate(calc(var(--rest-rot, 0deg) + 2.5deg));
   }
   18% {
-    transform: translate3d(-3px, 1px, 0) rotate(calc(var(--rest-rot, -8deg) - 2deg));
+    transform: translate3d(-2px, 1px, 0) rotate(calc(var(--rest-rot, 0deg) - 2deg));
   }
   24% {
-    transform: translate3d(3px, -1px, 0) rotate(calc(var(--rest-rot, -8deg) + 2deg));
+    transform: translate3d(2px, -1px, 0) rotate(calc(var(--rest-rot, 0deg) + 2deg));
   }
   30%, 46% {
-    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, -8deg));
+    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, 0deg));
   }
   52% {
-    transform: translate3d(-3px, 1px, 0) rotate(calc(var(--rest-rot, -8deg) - 2.5deg));
+    transform: translate3d(-2px, 1px, 0) rotate(calc(var(--rest-rot, 0deg) - 2.5deg));
   }
   58% {
-    transform: translate3d(3px, -1px, 0) rotate(calc(var(--rest-rot, -8deg) + 2.5deg));
+    transform: translate3d(2px, -1px, 0) rotate(calc(var(--rest-rot, 0deg) + 2.5deg));
   }
   64% {
-    transform: translate3d(-2px, -1px, 0) rotate(calc(var(--rest-rot, -8deg) - 2deg));
+    transform: translate3d(-2px, -1px, 0) rotate(calc(var(--rest-rot, 0deg) - 2deg));
   }
   70% {
-    transform: translate3d(2px, 1px, 0) rotate(calc(var(--rest-rot, -8deg) + 2deg));
+    transform: translate3d(2px, 1px, 0) rotate(calc(var(--rest-rot, 0deg) + 2deg));
   }
   78% {
-    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, -8deg));
+    transform: translate3d(0, 0, 0) rotate(var(--rest-rot, 0deg));
   }
 }
 
 .phone-message-bubble {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 12px);
-  transform: translateX(-50%) translateY(10px) scale(0.7) rotate(2deg);
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(10px) scale(0.7);
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: clamp(0.72rem, 1vw, 0.88rem);
+  font-size: clamp(0.68rem, 0.92vw, 0.82rem);
   font-weight: 700;
   letter-spacing: 0.2px;
-  padding: 7px 13px;
+  padding: 6px 12px;
   border: 2px solid var(--ink);
   border-radius: 22px 14px 20px 6px / 14px 20px 12px 18px;
   box-shadow: 3px 4px 0 var(--ink);
@@ -322,7 +494,7 @@ body.scene-page {
 
 .item-phone.has-message .phone-message-bubble {
   opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1) rotate(2.5deg);
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 .item-phone.has-message:hover .phone-message-bubble,
@@ -330,7 +502,9 @@ body.scene-page {
   opacity: 0;
 }
 
-/* Cat idle breathing + Zzz + purr feedback */
+/* =========================================================
+   Cat idle breathing + Zzz + purr feedback
+   ========================================================= */
 
 .cat-body {
   transform-origin: 50% 82%;
@@ -352,11 +526,7 @@ body.scene-page {
 }
 
 .cat-zzz--2 {
-  animation-delay: 0.9s;
-}
-
-.cat-zzz--3 {
-  animation-delay: 1.8s;
+  animation-delay: 1s;
 }
 
 @keyframes float-zzz {
@@ -369,27 +539,27 @@ body.scene-page {
   }
   80% {
     opacity: 0.9;
-    transform: translate(8px, -14px) scale(1.06);
+    transform: translate(-6px, -12px) scale(1.06);
   }
   100% {
     opacity: 0;
-    transform: translate(12px, -22px) scale(1.1);
+    transform: translate(-10px, -18px) scale(1.1);
   }
 }
 
 .cat-purr-bubble {
   position: absolute;
-  top: -12%;
-  right: 8%;
+  top: -18%;
+  left: 10%;
   background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 255px 25px 225px 25px / 25px 225px 25px 255px;
-  padding: 5px 12px;
-  font-size: clamp(0.72rem, 1vw, 0.88rem);
+  padding: 4px 10px;
+  font-size: clamp(0.68rem, 0.92vw, 0.84rem);
   font-weight: 700;
   box-shadow: 2px 3px 0 var(--ink);
   opacity: 0;
-  transform: translateY(10px) scale(0.6) rotate(4deg);
+  transform: translateY(10px) scale(0.6) rotate(-4deg);
   pointer-events: none;
   transition:
     opacity 0.25s ease,
@@ -399,7 +569,7 @@ body.scene-page {
 
 .item-cat.is-purring .cat-purr-bubble {
   opacity: 1;
-  transform: translateY(-6px) scale(1) rotate(5deg);
+  transform: translateY(-6px) scale(1) rotate(-3deg);
 }
 
 .item-cat.is-purring .cat-body {
@@ -415,148 +585,13 @@ body.scene-page {
   }
 }
 
-/* Laptop project chooser popover */
-
-.laptop-popover {
-  position: absolute;
-  left: 48%;
-  top: 29%;
-  transform: translate(-50%, -10%) scale(0.85);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 40;
-  width: min(310px, 86vw);
-  background: var(--paper);
-  border: 2.5px solid var(--ink);
-  border-radius: 24px 12px 26px 14px / 14px 26px 12px 24px;
-  box-shadow: 6px 8px 0 var(--ink);
-  padding: 18px 20px 20px;
-  transition:
-    opacity 0.22s ease,
-    transform 0.45s var(--spring);
-}
-
-.laptop-popover.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(-50%, 0) scale(1);
-}
-
-.laptop-popover__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1.8px dashed var(--ink);
-}
-
-.laptop-popover__title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.laptop-popover__close {
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  width: 28px;
-  height: 28px;
-  border-radius: 50% 45% 55% 48%;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 0.35s var(--spring), background 0.15s ease;
-}
-
-.laptop-popover__close:hover {
-  transform: scale(1.15) rotate(10deg);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.laptop-popover__links {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.laptop-choice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 18px 8px 20px 10px / 10px 20px 8px 18px;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 0.92rem;
-  background: var(--paper);
-  transition:
-    transform 0.4s var(--spring),
-    box-shadow 0.25s ease,
-    background 0.2s ease;
-}
-
-.laptop-choice:hover {
-  transform: translateY(-3px) rotate(-0.8deg) scale(1.02);
-  box-shadow: 3px 4px 0 var(--ink);
-  background: #f6f6f6;
-}
-
-.laptop-choice span:last-child {
-  font-size: 1.05rem;
-  transition: transform 0.3s var(--spring);
-}
-
-.laptop-choice:hover span:last-child {
-  transform: translateX(4px);
-}
-
-/* Subtle bottom quick-nav fallback & accessibility bar */
-
-.scene-footer-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px 24px;
-  padding: 12px 20px 26px;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.scene-footer-bar a {
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1.5px solid transparent;
-  padding-bottom: 2px;
-  transition: border-color 0.2s ease, transform 0.3s var(--spring);
-  display: inline-block;
-}
-
-.scene-footer-bar a:hover {
-  border-bottom-color: var(--ink);
-  transform: translateY(-2px);
-}
-
-/* Subtle hand-drawn scribble boil filter on hover */
-.scribble-wobble {
-  filter: url(#scribble-boil);
-}
-
 /* =========================================================
-   Subpages (About & Contact) matching scribble style
+   Subpages (About, Contact, Web) matching scribble style
    ========================================================= */
 
 .scribble-subpage {
   max-width: 720px;
-  margin: clamp(44px, 6vw, 88px) auto clamp(80px, 10vw, 140px);
+  margin: clamp(32px, 5vw, 72px) auto clamp(70px, 9vw, 120px);
   padding: 0 24px;
   font-family: var(--font-mono);
 }
@@ -634,50 +669,22 @@ body.scene-page {
 @media (hover: none) {
   .item-tag {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(0.92) rotate(-1deg);
-    font-size: 0.68rem;
-    padding: 4px 10px;
+    font-size: 0.62rem;
+    padding: 3px 8px;
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .desk-stage {
-    aspect-ratio: 4 / 5;
+    width: 100%;
+    max-height: none;
   }
 
-  .item-laptop {
-    left: 24%;
-    top: 14%;
-    width: 52%;
-  }
-
-  .item-photobooth {
-    left: 6%;
-    top: 40%;
-    width: 26%;
-  }
-
-  .item-certificate {
-    left: 58%;
-    top: 42%;
-    width: 36%;
-  }
-
-  .item-phone {
-    left: 14%;
-    top: 68%;
-    width: 24%;
-  }
-
-  .item-cat {
-    left: 48%;
-    top: 71%;
-    width: 44%;
-  }
-
-  .laptop-popover {
-    left: 50%;
-    top: 34%;
+  .desk-under-menu {
+    top: 96%;
+    gap: 8px;
+    font-size: 0.72rem;
+    padding: 4px 10px;
   }
 }
 

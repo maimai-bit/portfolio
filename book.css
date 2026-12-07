@@ -1,0 +1,557 @@
+/* =========================================================
+   Zoomed-In Table Open Book Stage (minimal, zero nav chrome)
+   ========================================================= */
+
+.book-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.32s ease,
+    visibility 0s linear 0.32s;
+}
+
+body.is-book-open .book-reader {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.36s ease 0.06s,
+    visibility 0s linear 0s;
+}
+
+/* Click anywhere outside the angled book to zoom back out */
+
+.book-reader__scrim {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  cursor: zoom-out;
+  z-index: 0;
+}
+
+.book-viewport {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* =========================================================
+   Scaled 800x540 Top-Down Open Book Canvas
+   ========================================================= */
+
+.ref-book-wrapper {
+  position: relative;
+  width: min(670px, 86vw);
+  aspect-ratio: 800 / 540;
+  max-height: 62vh;
+  pointer-events: none;
+  transform: scale(0.86);
+  transition: transform 0.58s cubic-bezier(0.22, 1.12, 0.36, 1) 0.08s;
+}
+
+body.is-book-open .ref-book-wrapper {
+  transform: scale(1);
+}
+
+.ref-book-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 540px;
+  transform-origin: 0 0;
+  transform: scale(var(--book-scale, 1));
+  pointer-events: none;
+  perspective: 1800px;
+}
+
+.ref-book-svg {
+  position: absolute;
+  inset: 0;
+  width: 800px;
+  height: 540px;
+  display: block;
+  pointer-events: none;
+}
+
+/* Clickable left & right page polygons to flip backward / forward */
+
+.ref-page-hit {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.2s ease;
+}
+
+.ref-page-hit:hover:not(.is-disabled) {
+  fill: #fcfcfc;
+}
+
+.ref-page-hit.is-disabled {
+  cursor: default;
+}
+
+.ref-page-hit:focus-visible {
+  stroke-dasharray: 12 6;
+}
+
+.ref-page-curl {
+  transition: opacity 0.22s ease;
+}
+
+.ref-page-curl.is-hidden {
+  opacity: 0;
+}
+
+/* Upright straight top-down project slots centered inside each page */
+
+.ref-page-slot {
+  position: absolute;
+  top: 72px;
+  width: 284px;
+  height: 386px;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.ref-page-slot--left {
+  left: 84px;
+}
+
+.ref-page-slot--right {
+  left: 432px;
+}
+
+.ref-page-slot.is-swapping {
+  opacity: 0;
+}
+
+/* Single project card printed inside one book page (does NOT lift on hover) */
+
+.book-project-card {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.book-project-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1.8px dashed rgba(20, 20, 20, 0.3);
+  padding-bottom: 7px;
+}
+
+.book-project-card__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-project-card__num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Clicking the project frame opens all slides; stays completely still on hover */
+
+.book-project-card__frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px 5px 12px 6px / 6px 12px 5px 10px;
+  background: #fafafa;
+  padding: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 rgba(20, 20, 20, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.book-project-card__frame:hover,
+.book-project-card__frame:focus-visible {
+  box-shadow: 4px 5px 0 var(--ink);
+  outline: none;
+}
+
+.book-project-card__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 3px;
+}
+
+.book-project-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.book-project-card__slides {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Clean Top-Down Horizontal 3D Page Turn along Center Spine
+   ========================================================= */
+
+.ref-book-flip-fx {
+  position: absolute;
+  top: 44px;
+  left: 56px;
+  width: 688px;
+  height: 448px;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  perspective: 1800px;
+}
+
+.ref-flip-leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--paper);
+  border: 3.6px solid var(--ink);
+  box-shadow: 0 10px 24px rgba(20, 20, 20, 0.14);
+}
+
+.ref-book-flip-fx.is-flipping-next {
+  opacity: 1;
+}
+
+.ref-book-flip-fx.is-flipping-next .ref-flip-leaf {
+  left: 50%;
+  border-radius: 0 6px 6px 0;
+  transform-origin: left center;
+  animation: topdown-flip-next 0.56s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+}
+
+.ref-book-flip-fx.is-flipping-prev {
+  opacity: 1;
+}
+
+.ref-book-flip-fx.is-flipping-prev .ref-flip-leaf {
+  left: 0;
+  border-radius: 6px 0 0 6px;
+  transform-origin: right center;
+  animation: topdown-flip-prev 0.56s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+}
+
+@keyframes topdown-flip-next {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: inset 18px 0 24px -14px rgba(20, 20, 20, 0.18);
+  }
+  50% {
+    transform: rotateY(-90deg);
+    box-shadow: 0 18px 30px rgba(20, 20, 20, 0.22);
+  }
+  100% {
+    transform: rotateY(-180deg);
+    box-shadow: inset -18px 0 24px -14px rgba(20, 20, 20, 0.18);
+  }
+}
+
+@keyframes topdown-flip-prev {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: inset -18px 0 24px -14px rgba(20, 20, 20, 0.18);
+  }
+  50% {
+    transform: rotateY(90deg);
+    box-shadow: 0 18px 30px rgba(20, 20, 20, 0.22);
+  }
+  100% {
+    transform: rotateY(180deg);
+    box-shadow: inset 18px 0 24px -14px rgba(20, 20, 20, 0.18);
+  }
+}
+
+/* =========================================================
+   Hanging Doodle-Frame Modal: Full Vertical Project Slides
+   ========================================================= */
+
+.doodle-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2.5vw, 28px);
+}
+
+.doodle-lightbox[hidden] {
+  display: none;
+}
+
+.doodle-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.9);
+  background-image: radial-gradient(rgba(20, 20, 20, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  backdrop-filter: blur(5px);
+  cursor: pointer;
+  animation: lightbox-fade 0.22s ease both;
+}
+
+@keyframes lightbox-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.doodle-lightbox__content {
+  position: relative;
+  z-index: 2;
+  width: min(940px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: lightbox-pop 0.34s var(--spring) both;
+}
+
+@keyframes lightbox-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.doodle-lightbox__close {
+  position: fixed;
+  top: clamp(12px, 2.2vw, 24px);
+  right: clamp(12px, 2.2vw, 26px);
+  width: 50px;
+  height: 50px;
+  border: 0;
+  background: var(--paper);
+  border-radius: 50%;
+  padding: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 12;
+  transition: transform 0.32s var(--spring);
+}
+
+.doodle-lightbox__close img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.doodle-lightbox__close:hover {
+  transform: scale(1.12) rotate(8deg);
+}
+
+.doodle-lightbox__close:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.doodle-lightbox__close:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 4px;
+}
+
+.doodle-frame-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(900px, 90vw);
+  pointer-events: auto;
+}
+
+.doodle-frame-hanger {
+  width: min(230px, 48vw);
+  height: auto;
+  display: block;
+  margin-bottom: -4px;
+  pointer-events: none;
+}
+
+.doodle-frame-outer {
+  position: relative;
+  width: 100%;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px 8px 16px 10px / 10px 16px 8px 14px;
+  padding: clamp(14px, 2vw, 22px);
+  box-shadow:
+    6px 8px 0 var(--ink),
+    0 20px 44px rgba(20, 20, 20, 0.12);
+}
+
+.doodle-miter {
+  position: absolute;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.doodle-miter--tl {
+  top: 10px;
+  left: 3px;
+  transform: rotate(42deg);
+}
+
+.doodle-miter--tr {
+  top: 10px;
+  right: 3px;
+  transform: rotate(-42deg);
+}
+
+.doodle-miter--bl {
+  bottom: 10px;
+  left: 3px;
+  transform: rotate(-42deg);
+}
+
+.doodle-miter--br {
+  bottom: 10px;
+  right: 3px;
+  transform: rotate(42deg);
+}
+
+.doodle-frame-mat {
+  border: 2.4px solid var(--ink);
+  border-radius: 4px 8px 5px 7px / 7px 5px 8px 4px;
+  background: #fafafa;
+  padding: clamp(16px, 2.2vw, 26px);
+  max-height: 80vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Header inside doodle mat */
+
+.doodle-slides-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1.8px dashed rgba(20, 20, 20, 0.3);
+}
+
+.doodle-slides-header h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.doodle-slides-header p {
+  margin: 3px 0 0;
+  font-size: clamp(0.76rem, 0.95vw, 0.88rem);
+  color: var(--muted);
+}
+
+.doodle-slides-badge {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border: 1.8px solid var(--ink);
+  border-radius: 200px 14px 190px 12px / 12px 190px 14px 200px;
+  background: var(--paper);
+}
+
+/* Vertical stack: one full-width slide after the other */
+
+.doodle-slides-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vw, 24px);
+}
+
+.doodle-slide-card {
+  margin: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px 5px 12px 6px / 6px 12px 5px 10px;
+  padding: clamp(8px, 1.2vw, 12px);
+  box-shadow: 3px 4px 0 rgba(20, 20, 20, 0.08);
+}
+
+.doodle-slide-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
+  background: #fafafa;
+}
+
+.doodle-slide-card figcaption {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+/* =========================================================
+   Responsive adjustments
+   ========================================================= */
+
+@media (max-width: 820px) {
+  .ref-book-wrapper {
+    width: 94vw;
+  }
+
+  .doodle-frame-figure {
+    width: 94vw;
+  }
+}

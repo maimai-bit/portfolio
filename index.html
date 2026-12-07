@@ -3,55 +3,1278 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Graphic design portfolio by Maikelly Cardoso.">
-    <title>Graphic Design | Maikelly Cardoso</title>
-    <link rel="stylesheet" href="styles.css">
-    <script type="module" src="components/index.js"></script>
+    <meta name="description" content="Maikelly Cardoso — interactive hand-drawn desk portfolio.">
+    <title>Maikelly Cardoso | Portfolio</title>
+    <link rel="stylesheet" href="scene.css">
+    <link rel="stylesheet" href="book.css">
+    <script defer src="scene.js"></script>
+    <script defer src="book.js"></script>
   </head>
-  <body class="listing-page">
-    <site-header active="graphic"></site-header>
+  <body class="scene-page scene-home">
+    <!-- Subtle hand-drawn ink boil SVG filter for hovered clickable items -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute;">
+      <defs>
+        <filter id="scribble-boil">
+          <feTurbulence
+            id="scribble-turbulence"
+            type="fractalNoise"
+            baseFrequency="0.018"
+            numOctaves="2"
+            seed="1"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="1.5"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
 
-    <main class="carousel-page">
-      <project-carousel label="Graphic design projects">
-        <project-card
-          href="projects/rollna.html"
-          image="images/rollna-01.webp"
-          alt="Rollna brand and packaging design"
-          title="Rollna"
-          description="Brand Identity, Packaging &amp; Print"
-        ></project-card>
-        <project-card
-          href="projects/pace.html"
-          image="images/pace-06.webp"
-          alt="Pace+ brand and packaging design"
-          title="Pace+"
-          description="Brand Identity &amp; Packaging"
-        ></project-card>
-        <project-card
-          href="projects/glora.html"
-          image="images/glora-01.webp"
-          alt="Glora brand identity"
-          title="Glora"
-          description="Brand Identity"
-        ></project-card>
-        <project-card
-          href="projects/prof-post.html"
-          image="images/post-prof-cover.webp"
-          alt="Professor Rozeni social media design"
-          title="Professor Rozeni"
-          description="Social Media Design"
-        ></project-card>
-        <project-card
-          href="projects/fuerte.html"
-          image="images/fuerte-cover.png"
-          alt="Fuerte flyer design"
-          title="Fuerte"
-          description="Flyer Design"
-        ></project-card>
-      </project-carousel>
+    <header class="scene-header">
+      <a class="scene-logo" href="index.html" aria-label="Maikelly Cardoso — home">
+        <img src="images/Maikelly-Cardoso.svg" alt="Maikelly Cardoso">
+      </a>
+    </header>
+
+    <main class="desk-stage-wrap">
+      <div class="desk-stage" id="desk-stage" aria-label="Maikelly Cardoso interactive desk portfolio">
+        <!-- =====================================================
+             HAND-DRAWN ROOM SCENE BACKDROP (Wall Sign, Desk, Legs, Trash Bin)
+             ===================================================== -->
+        <svg
+          class="desk-backdrop"
+          viewBox="0 150 880 590"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <!-- ================= WALL SIGN: PORTFOLIO ================= -->
+          <g>
+            <path
+              d="M 380 179 C 418 176, 464 176, 502 178 L 500 205 C 462 207, 418 208, 381 205 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <text
+              x="441"
+              y="197"
+              text-anchor="middle"
+              font-family="Courier New, monospace"
+              font-size="16"
+              font-weight="700"
+              letter-spacing="2.2"
+              fill="#141414"
+            >PORTFOLIO</text>
+          </g>
+
+          <!-- ================= DESK TABLETOP & TALL LEGS ================= -->
+          <!-- Left tall desk leg -->
+          <path
+            d="M 206 492 L 208 648 L 228 648 L 230 492 Z"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 228 648 L 236 638 L 238 492"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Right tall desk leg -->
+          <path
+            d="M 664 486 L 668 642 L 688 642 L 690 486 Z"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 668 642 L 660 632 L 656 486"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Desk tabletop surface (slimmer 3/4 perspective trapezoid like your sketch!) -->
+          <path
+            d="M 232 362 C 370 359, 510 359, 648 361 L 732 486 C 535 494, 345 496, 152 496 Z"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="3.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Subtle desk front edge lip -->
+          <path
+            d="M 152 496 C 345 496, 535 494, 732 486 L 729 500 C 534 508, 346 509, 155 508 Z"
+            fill="#ffffff"
+            stroke="#141414"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- ================= FLOOR TRASH BIN (left of desk, overflowing with crumpled paper!) ================= -->
+          <g transform="translate(-16, 0)" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Subtle floor contact shadows -->
+            <ellipse cx="143" cy="647" rx="34" ry="5.5" fill="#141414" opacity="0.08" stroke="none" />
+            <ellipse cx="95" cy="647" rx="11" ry="2.6" fill="#141414" opacity="0.08" stroke="none" />
+            <ellipse cx="183" cy="648" rx="9" ry="2.4" fill="#141414" opacity="0.08" stroke="none" />
+
+            <!-- Overflowing crumpled paper mound (angular pinched folds & crinkled flaps) -->
+            <path d="M 116 537 L 119 529 L 114 526 L 122 522 L 127 515 L 134 520 L 140 517 L 144 527 L 136 537 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 122 522 L 126 527 L 133 522 M 126 527 L 124 532 L 132 531" stroke-width="1.5" />
+
+            <path d="M 138 534 L 142 521 L 147 516 L 152 520 L 157 512 L 163 522 L 169 521 L 168 531 L 161 537 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 147 524 L 154 527 L 157 519 M 154 527 L 158 533 M 145 531 L 151 530" stroke-width="1.5" />
+
+            <path d="M 105 552 L 103 546 L 99 542 L 106 539 L 108 531 L 116 533 L 121 529 L 124 542 L 118 552 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 106 539 L 112 542 L 116 535 M 112 542 L 109 548" stroke-width="1.5" />
+
+            <path d="M 164 552 L 162 537 L 168 530 L 175 533 L 180 529 L 182 538 L 186 541 L 183 548 L 179 552 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 169 538 L 176 541 L 179 535 M 176 541 L 173 548 M 176 541 L 181 545" stroke-width="1.5" />
+
+            <path d="M 111 552 L 110 544 L 117 539 L 122 534 L 129 537 L 132 532 L 138 541 L 136 552 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 117 539 L 122 545 L 129 537 M 122 545 L 126 549 L 132 545 M 115 547 L 119 546" stroke-width="1.5" />
+
+            <path d="M 134 552 L 136 541 L 143 536 L 147 530 L 154 536 L 159 533 L 161 543 L 158 552 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 143 536 L 146 544 L 154 536 M 146 544 L 141 548 M 149 545 L 155 548 L 157 542" stroke-width="1.5" />
+
+            <path d="M 157 552 L 159 542 L 165 538 L 170 534 L 175 541 L 179 545 L 176 552 Z" fill="#ffffff" stroke-width="2.3" />
+            <path d="M 165 538 L 167 546 L 174 543 M 163 548 L 167 546" stroke-width="1.5" />
+
+            <!-- Wire mesh trash bin silhouette -->
+            <path d="M 108 555 L 178 555 L 170 638 C 169 644, 158 647, 143 647 C 128 647, 117 644, 116 638 Z" fill="#ffffff" stroke-width="2.8" />
+
+            <!-- Faint crumpled paper balls visible inside behind mesh -->
+            <g stroke="#141414" stroke-width="1.3" opacity="0.28">
+              <path d="M 114 574 L 121 566 L 127 570 L 134 564 L 141 574 L 135 585 L 123 587 L 116 581 Z M 122 574 L 129 578 L 134 571" />
+              <path d="M 143 572 L 151 564 L 159 569 L 167 565 L 171 578 L 162 587 L 148 585 Z M 152 573 L 158 577 L 164 571" />
+              <path d="M 118 602 L 128 592 L 138 597 L 147 593 L 151 607 L 142 617 L 126 615 L 119 609 Z M 129 601 L 136 606 L 143 599" />
+              <path d="M 149 600 L 158 593 L 168 599 L 169 613 L 158 618 L 149 612 Z" />
+              <path d="M 119 626 L 128 618 L 137 623 L 146 619 L 148 634 L 134 638 L 121 634 Z" />
+              <path d="M 148 625 L 158 619 L 168 624 L 166 636 L 152 638 Z" />
+            </g>
+
+            <!-- Crisp diagonal wire mesh -->
+            <g stroke-width="1.35" opacity="0.82">
+              <path d="M 162 556 L 177 573 M 149 556 L 175 586 M 136 556 L 174 600 M 123 556 L 172 613 M 110 556 L 171 627 M 110 571 L 166 638 M 112 587 L 155 639 M 113 603 L 143 639 M 115 619 L 131 639" />
+              <path d="M 124 556 L 109 573 M 137 556 L 111 586 M 150 556 L 112 600 M 163 556 L 114 613 M 176 556 L 115 627 M 176 571 L 120 638 M 174 587 L 131 639 M 173 603 L 143 639 M 171 619 L 155 639" />
+            </g>
+
+            <!-- Solid bottom & top rim bands -->
+            <path d="M 116 636 C 128 640, 158 640, 170 636 L 170 639 C 169 644, 158 647, 143 647 C 128 647, 117 644, 116 639 Z" fill="#ffffff" stroke-width="2.5" />
+            <path d="M 106 551 C 128 553, 158 553, 180 551 C 183 551, 183 557, 179 557 C 158 559, 128 559, 107 557 C 103 557, 103 551, 106 551 Z" fill="#ffffff" stroke-width="2.6" />
+            <path d="M 108 557 L 116 638 M 178 557 L 170 638" stroke-width="2.8" />
+
+            <!-- Stray crumpled paper balls on floor beside the bin -->
+            <path d="M 86 645 L 84 638 L 90 641 L 92 635 L 98 630 L 102 635 L 106 634 L 107 641 L 103 647 L 96 645 L 92 647 Z" fill="#ffffff" stroke-width="2.1" />
+            <path d="M 92 638 L 97 642 L 102 635 M 97 642 L 100 646 M 89 643 L 94 642" stroke-width="1.35" />
+
+            <path d="M 176 646 L 174 641 L 179 639 L 181 634 L 186 637 L 190 635 L 192 643 L 188 648 L 180 648 Z" fill="#ffffff" stroke-width="2.1" />
+            <path d="M 180 641 L 185 644 L 188 638 M 185 644 L 183 647" stroke-width="1.35" />
+          </g>
+        </svg>
+
+        <!-- =====================================================
+             DECORATIVE NON-CLICKABLE WALL & DESK PROPS
+             ===================================================== -->
+
+        <!-- Wall Prop: Taped cute cat sketch frame (right of photo booth strip) -->
+        <div class="desk-prop prop-cat-frame" aria-hidden="true">
+          <svg viewBox="0 0 96 106" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Washi tape at top -->
+            <path d="M 32 8 L 66 6 L 68 19 L 33 21 Z" fill="#ffffff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Hand-drawn square frame -->
+            <path d="M 12 18 C 36 16, 62 16, 84 19 L 86 90 C 60 93, 36 94, 10 91 Z" fill="#ffffff" stroke="#141414" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Inner circle portrait -->
+            <circle cx="48" cy="56" r="26" fill="#ffffff" stroke="#141414" stroke-width="2.2" />
+            <!-- Cute cat head inside circle -->
+            <path d="M 35 55 L 34 40 L 44 49 C 47 48, 50 48, 53 49 L 62 40 L 61 55 C 64 62, 59 71, 48 71 C 37 71, 32 62, 35 55 Z" fill="#ffffff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="43" cy="57" r="1.7" fill="#141414" />
+            <circle cx="53" cy="57" r="1.7" fill="#141414" />
+            <path d="M 46.5 61 L 49.5 61 L 48 63 Z" fill="#141414" />
+            <path d="M 32 59 L 24 58 M 32 63 L 25 65 M 64 59 L 72 58 M 64 63 L 71 65" stroke="#141414" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Back-Left Desk Prop: Owala bottle + 3-tier hexagonal pencil & craft organizer -->
+        <div class="desk-prop prop-desk-tools" aria-hidden="true">
+          <svg viewBox="0 0 162 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground contact shadows -->
+            <ellipse cx="29" cy="136" rx="19" ry="4.5" fill="#141414" opacity="0.08" />
+            <ellipse cx="106" cy="136" rx="42" ry="6" fill="#141414" opacity="0.08" />
+
+            <!-- ===== OWALA FREESIP TWIST WATER BOTTLE (left) ===== -->
+            <g stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Carry strap loop curving off top-left of cap -->
+              <path
+                d="M 27 14 C 18 12, 9 18, 8 27 C 8 33, 14 33, 18 26"
+                fill="none"
+                stroke-width="2.2"
+              />
+              <path
+                d="M 27 14 C 28 10, 32 10, 32 14"
+                fill="none"
+                stroke-width="2"
+              />
+              <!-- Rounded dome twist cap -->
+              <path
+                d="M 19 20 C 19 15, 22 14, 29 14 C 36 14, 39 15, 39 20 L 39 32 L 19 32 Z"
+                fill="#ffffff"
+                stroke-width="2.5"
+              />
+              <!-- Neck collar ring -->
+              <rect x="19" y="32" width="20" height="7" fill="#ffffff" stroke-width="2.2" />
+              <!-- Tall sleek tapered stainless body -->
+              <path
+                d="M 19 39 C 18 45, 13 51, 13 60 L 13 128 C 13 134, 18 136, 29 136 C 40 136, 45 134, 45 128 L 45 60 C 45 51, 40 45, 39 39 Z"
+                fill="#ffffff"
+                stroke-width="2.8"
+              />
+              <!-- Subtle vertical "owala" branding on lower-left -->
+              <text
+                x="23"
+                y="112"
+                transform="rotate(-90 23 112)"
+                text-anchor="middle"
+                font-family="Courier New, monospace"
+                font-size="9"
+                font-weight="700"
+                letter-spacing="0.6"
+                fill="#141414"
+                stroke="none"
+                opacity="0.72"
+              >owala</text>
+            </g>
+
+            <!-- ===== 3-TIER HEXAGONAL PENCIL & CRAFT ORGANIZER (right) ===== -->
+            <g stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+              <!-- TOOLS IN BACK-LEFT TALL CUP -->
+              <!-- Paintbrush leaning left -->
+              <path d="M 74 66 L 63 36 L 71 33 L 82 64" fill="#ffffff" stroke-width="2.3" />
+              <path d="M 63 36 L 59 24 L 68 21 L 71 33 Z" fill="#ffffff" stroke-width="2.2" />
+              <path d="M 60 28 L 69 25 M 61 32 L 70 29" stroke-width="1.5" />
+              <path d="M 59 24 C 55 16, 56 8, 59 3 C 64 7, 68 13, 68 21 Z" fill="#ffffff" stroke-width="2.3" />
+              <path d="M 61 18 L 60 9 M 64 18 L 63 11" stroke-width="1.4" opacity="0.7" />
+
+              <!-- Thick marker upright in center -->
+              <path d="M 81 64 L 78 33 L 91 32 L 94 64" fill="#ffffff" stroke-width="2.3" />
+              <path d="M 80 33 L 81 18 L 87 18 L 89 32 Z" fill="#ffffff" stroke-width="2.2" />
+              <path d="M 83 18 L 84 10 L 85.5 18" fill="#141414" stroke-width="1.6" />
+
+              <!-- Sharpened pencil leaning right -->
+              <path d="M 94 64 L 97 24 L 106 25 L 102 64" fill="#ffffff" stroke-width="2.3" />
+              <path d="M 97 24 L 103 10 L 106 25 Z" fill="#ffffff" stroke-width="2.2" />
+              <path d="M 101 15 L 103 10 L 104.5 15 Z" fill="#141414" stroke="none" />
+              <path d="M 96 42 L 104 43 M 96 47 L 104 48" stroke-width="1.6" />
+
+              <!-- BACK-LEFT TALL HEXAGONAL CUP -->
+              <path
+                d="M 68 65 L 77 61 L 99 61 L 106 65 L 106 106 L 68 106 Z"
+                fill="#ffffff"
+                stroke-width="2.6"
+              />
+              <path d="M 68 65 L 77 68 L 97 68 L 106 65 M 77 68 L 77 104 M 97 68 L 97 104" stroke-width="1.8" />
+
+              <!-- TOOLS IN MID-RIGHT HEXAGONAL CUP -->
+              <!-- Slim pen behind scissors -->
+              <path d="M 111 88 L 114 45 L 121 46 L 118 88" fill="#ffffff" stroke-width="2.1" />
+              <path d="M 116 45 L 118 39 L 119.5 45" fill="#141414" stroke-width="1.4" />
+
+              <!-- Iconic Scissors with two large oval finger loops -->
+              <!-- Blades meeting at pivot -->
+              <path d="M 117 88 L 122 76 L 129 88" fill="#ffffff" stroke-width="2.1" />
+              <circle cx="123" cy="84" r="1.6" fill="#141414" stroke="none" />
+              <!-- Left scissor handle loop -->
+              <path
+                d="M 117 79 L 109 66 C 103 61, 102 52, 108 49 C 115 47, 121 53, 121 62 L 121 77 Z"
+                fill="#ffffff"
+                stroke-width="2.4"
+              />
+              <ellipse cx="112" cy="57" rx="4.2" ry="5.5" transform="rotate(-14 112 57)" fill="#ffffff" stroke-width="2" />
+              <!-- Right scissor handle loop -->
+              <path
+                d="M 127 79 L 135 66 C 143 62, 149 55, 144 49 C 138 44, 130 49, 129 58 L 123 77 Z"
+                fill="#ffffff"
+                stroke-width="2.4"
+              />
+              <ellipse cx="137" cy="56" rx="4.5" ry="5.8" transform="rotate(18 137 56)" fill="#ffffff" stroke-width="2" />
+
+              <!-- MID-RIGHT HEXAGONAL CUP -->
+              <path
+                d="M 98 88 L 108 84 L 128 84 L 138 88 L 137 128 L 127 134 L 107 134 L 98 128 Z"
+                fill="#ffffff"
+                stroke-width="2.6"
+              />
+              <path d="M 98 88 L 107 93 L 127 93 L 138 88 M 107 93 L 107 134 M 127 93 L 127 134" stroke-width="1.8" />
+
+              <!-- GLUE BOTTLE IN FRONT-LEFT SHORT CUP -->
+              <!-- Pointed glue nozzle -->
+              <path d="M 80 87 L 83 72 C 84 70, 86 70, 87 72 L 90 87 Z" fill="#ffffff" stroke-width="2.2" />
+              <rect x="78" y="86" width="14" height="5" rx="1" fill="#ffffff" stroke-width="2" />
+              <!-- Glue bottle shoulders & body -->
+              <path
+                d="M 67 110 L 67 99 C 67 93, 74 91, 85 91 C 96 91, 102 93, 102 99 L 102 110 Z"
+                fill="#ffffff"
+                stroke-width="2.4"
+              />
+              <rect x="71" y="99" width="27" height="12" fill="#ffffff" stroke-width="1.6" />
+              <text
+                x="84.5"
+                y="108"
+                text-anchor="middle"
+                font-family="Courier New, monospace"
+                font-size="8"
+                font-weight="700"
+                fill="#141414"
+                stroke="none"
+              >GLUE</text>
+
+              <!-- FRONT-LEFT SHORT HEXAGONAL CUP -->
+              <path
+                d="M 63 108 L 73 113 L 94 113 L 104 108 L 104 134 L 94 139 L 73 139 L 63 134 Z"
+                fill="#ffffff"
+                stroke-width="2.6"
+              />
+              <path d="M 73 113 L 73 139 M 94 113 L 94 139" stroke-width="1.8" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- =====================================================
+             1. LEFT WALL FRAMED CERTIFICATE -> Curriculum / Resume PDF (CLICKABLE)
+             ===================================================== -->
+        <a
+          class="desk-item item-certificate"
+          href="files/RESUME - CARDOSO MAIKELLY.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open certificate and CV PDF"
+        >
+          <span class="item-tag">certificate / cv</span>
+          <svg viewBox="0 0 210 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hanging nail & hand-drawn string -->
+            <path
+              d="M 62 22 C 78 13, 93 8, 105 6 C 117 8, 132 13, 148 22"
+              stroke="#141414"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="105" cy="6" r="3" fill="#141414" />
+
+            <!-- Outer hand-drawn picture frame -->
+            <path
+              d="M 10 22 C 74 19, 136 19, 200 23 C 202 64, 201 106, 198 145 C 135 148, 74 149, 12 145 C 9 105, 9 63, 10 22 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="3.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Frame corner miter lines -->
+            <path
+              d="M 12 24 L 24 34 M 198 25 L 186 35 M 14 143 L 25 133 M 196 143 L 185 133"
+              stroke="#141414"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <!-- Inner certificate mat border -->
+            <path
+              d="M 24 34 C 78 32, 132 32, 186 35 C 188 68, 187 101, 185 133 C 132 135, 78 136, 25 133 C 23 100, 23 67, 24 34 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Heading: CERTIFICATE -->
+            <text
+              x="105"
+              y="56"
+              text-anchor="middle"
+              font-family="Courier New, monospace"
+              font-size="16"
+              font-weight="700"
+              letter-spacing="1.4"
+              fill="#141414"
+            >CERTIFICATE</text>
+            <!-- Hand-drawn fake-writing scribble line under heading -->
+            <path
+              d="M 44 67 C 48 63, 52 69, 57 65 C 62 62, 66 69, 72 65 C 77 62, 81 69, 87 66 C 93 62, 97 69, 103 65 C 109 62, 113 69, 119 66 C 125 62, 129 69, 135 65 C 141 62, 145 69, 151 66 C 156 63, 160 68, 166 65"
+              stroke="#141414"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.72"
+            />
+
+            <!-- Scalloped ribbon rosette seal on bottom-left -->
+            <g transform="translate(59, 98)">
+              <path
+                d="M -7 12 L -12 31 L -4 25 L 1 31 L 3 13"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 3 13 L 7 31 L 13 25 L 20 30 L 11 11"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 2 -16 C -7 -21, -18 -10, -12 -1 C -20 6, -11 20, -1 14 C 6 21, 19 12, 13 1 C 21 -7, 11 -20, 2 -16 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="2.3"
+                stroke-linejoin="round"
+              />
+              <circle cx="1.5" cy="-1" r="6" fill="#141414" />
+            </g>
+
+            <!-- Hand-drawn fake-writing scribble lines on right -->
+            <path
+              d="M 96 86 C 99 79, 103 80, 105 85 C 107 88, 111 81, 115 85 C 118 88, 122 80, 126 85 C 129 88, 133 82, 137 85 C 141 88, 145 78, 148 84 C 151 88, 155 81, 160 85 C 163 87, 166 82, 170 85"
+              stroke="#141414"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 96 100 C 100 95, 104 102, 109 98 C 113 94, 117 102, 122 99 C 127 95, 131 102, 137 98 C 141 94, 145 102, 150 99 C 154 96, 158 101, 163 98"
+              stroke="#141414"
+              stroke-width="1.95"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.82"
+            />
+
+            <!-- 4 hand-drawn stars on bottom-right -->
+            <g fill="#141414" stroke="#141414" stroke-width="0.9" stroke-linejoin="round">
+              <path d="M 105 111 L 106.8 115.1 L 111.2 115.5 L 107.8 118.4 L 108.9 122.7 L 105 120.4 L 101.1 122.7 L 102.2 118.4 L 98.8 115.5 L 103.2 115.1 Z" />
+              <path d="M 123 111.4 L 124.8 115.5 L 129.2 115.9 L 125.8 118.8 L 126.9 123.1 L 123 120.8 L 119.1 123.1 L 120.2 118.8 L 116.8 115.9 L 121.2 115.5 Z" />
+              <path d="M 141 111 L 142.8 115.1 L 147.2 115.5 L 143.8 118.4 L 144.9 122.7 L 141 120.4 L 137.1 122.7 L 138.2 118.4 L 134.8 115.5 L 139.2 115.1 Z" />
+              <path d="M 159 111.3 L 160.8 115.4 L 165.2 115.8 L 161.8 118.7 L 162.9 123 L 159 120.7 L 155.1 123 L 156.2 118.7 L 152.8 115.8 L 157.2 115.4 Z" />
+            </g>
+          </svg>
+        </a>
+
+        <!-- =====================================================
+             2. RIGHT WALL PHOTO BOOTH STRIP (shoulder-length hair + bangs) -> About Page (CLICKABLE)
+             ===================================================== -->
+        <a
+          class="desk-item item-photobooth"
+          href="about.html"
+          aria-label="About me — photo booth strip"
+        >
+          <span class="item-tag">about me</span>
+          <svg viewBox="0 0 180 410" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M 52 16 L 128 8 L 132 34 L 54 41 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 22 28 C 68 25, 114 25, 158 29 C 161 150, 160 272, 156 392 C 110 396, 66 396, 24 391 C 20 270, 20 148, 22 28 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="4.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- FRAME 1 -->
+            <g transform="translate(34, 44)">
+              <rect x="0" y="0" width="112" height="74" rx="2" fill="#ffffff" stroke="#141414" stroke-width="3" />
+              <path d="M 28 74 C 31 59, 43 56, 56 56 C 69 56, 81 59, 84 74" fill="#ffffff" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <path
+                d="M 33 65 C 29 56, 31 44, 33 34 C 31 20, 38 10, 56 10 C 74 10, 81 20, 79 34 C 81 44, 83 56, 79 65 C 75 68, 70 67, 68 62 L 67 52 L 45 52 L 44 62 C 42 67, 37 68, 33 65 Z"
+                fill="#141414"
+              />
+              <ellipse cx="56" cy="36" rx="14.5" ry="15.5" fill="#ffffff" stroke="#141414" stroke-width="2.4" />
+              <path d="M 41 29 C 44 18, 68 18, 71 29 L 67 28 L 65 31 L 60 28 L 56 31 L 51 28 L 46 31 Z" fill="#141414" />
+              <circle cx="50" cy="37" r="2.1" fill="#141414" />
+              <circle cx="62" cy="37" r="2.1" fill="#141414" />
+              <path d="M 51 44 Q 56 49, 61 44" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 88 64 L 86 51 M 91 63 L 96 51 M 85 64 C 86 69, 94 69, 95 63" stroke="#141414" stroke-width="2.3" stroke-linecap="round" />
+            </g>
+
+            <!-- FRAME 2 -->
+            <g transform="translate(34, 130)">
+              <rect x="0" y="0" width="112" height="74" rx="2" fill="#ffffff" stroke="#141414" stroke-width="3" />
+              <path d="M 28 74 C 31 60, 43 57, 56 57 C 69 57, 81 60, 84 74" fill="#ffffff" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <g transform="rotate(-5 56 38)">
+                <path
+                  d="M 33 64 C 29 55, 31 43, 33 33 C 31 19, 38 10, 56 10 C 74 10, 81 19, 79 33 C 81 43, 83 55, 79 64 C 75 67, 70 66, 68 61 L 67 51 L 45 51 L 44 61 C 42 66, 37 67, 33 64 Z"
+                  fill="#141414"
+                />
+                <ellipse cx="56" cy="36" rx="14.5" ry="15.5" fill="#ffffff" stroke="#141414" stroke-width="2.4" />
+                <path d="M 41 29 C 44 18, 68 18, 71 29 L 66 28 L 63 31 L 58 28 L 53 31 L 47 28 Z" fill="#141414" />
+                <path d="M 47 37 Q 50 34, 53 37" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="62" cy="37" r="2.1" fill="#141414" />
+                <path d="M 52 44 Q 56 47, 60 44" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+              </g>
+              <path d="M 94 20 L 96 26 L 102 28 L 96 30 L 94 36 L 92 30 L 86 28 L 92 26 Z" fill="#141414" />
+            </g>
+
+            <!-- FRAME 3 -->
+            <g transform="translate(34, 216)">
+              <rect x="0" y="0" width="112" height="74" rx="2" fill="#ffffff" stroke="#141414" stroke-width="3" />
+              <path d="M 28 74 C 31 60, 43 57, 56 57 C 69 57, 81 60, 84 74" fill="#ffffff" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <g transform="rotate(4 56 38)">
+                <path
+                  d="M 33 64 C 29 55, 31 43, 33 33 C 31 19, 38 10, 56 10 C 74 10, 81 19, 79 33 C 81 43, 83 55, 79 64 C 75 67, 70 66, 68 61 L 67 51 L 45 51 L 44 61 C 42 66, 37 67, 33 64 Z"
+                  fill="#141414"
+                />
+                <ellipse cx="56" cy="36" rx="14.5" ry="15.5" fill="#ffffff" stroke="#141414" stroke-width="2.4" />
+                <path d="M 41 29 C 44 18, 68 18, 71 29 L 66 28 L 61 31 L 56 28 L 51 31 L 46 28 Z" fill="#141414" />
+                <path d="M 47 38 Q 50 34, 53 38" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M 59 38 Q 62 34, 65 38" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M 51 43 Q 56 50, 61 43 Z" fill="#141414" />
+              </g>
+            </g>
+
+            <!-- FRAME 4 -->
+            <g transform="translate(34, 302)">
+              <rect x="0" y="0" width="112" height="74" rx="2" fill="#ffffff" stroke="#141414" stroke-width="3" />
+              <path d="M 28 74 C 31 60, 43 57, 56 57 C 69 57, 81 60, 84 74" fill="#ffffff" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <path
+                d="M 33 65 C 29 56, 31 44, 33 34 C 31 20, 38 10, 56 10 C 74 10, 81 20, 79 34 C 81 44, 83 56, 79 65 C 75 68, 70 67, 68 62 L 67 52 L 45 52 L 44 62 C 42 67, 37 68, 33 65 Z"
+                fill="#141414"
+              />
+              <ellipse cx="56" cy="36" rx="14.5" ry="15.5" fill="#ffffff" stroke="#141414" stroke-width="2.4" />
+              <path d="M 41 29 C 44 18, 68 18, 71 29 L 67 28 L 64 31 L 59 28 L 54 31 L 49 28 L 45 31 Z" fill="#141414" />
+              <circle cx="50" cy="37" r="2.1" fill="#141414" />
+              <circle cx="62" cy="37" r="2.1" fill="#141414" />
+              <path d="M 52 44 C 55 46, 58 46, 61 43" stroke="#141414" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+          </svg>
+        </a>
+
+        <!-- =====================================================
+             3. CENTER LAPTOP (with Sonny Angel hipper + "DELIVER AMAZING WORK" sticky!) -> Web Projects (CLICKABLE)
+             ===================================================== -->
+        <a
+          class="desk-item item-laptop"
+          id="item-laptop"
+          href="web.html"
+          aria-label="Open web design projects"
+        >
+          <span class="item-tag">web projects</span>
+          <svg viewBox="0 -26 380 341" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground contact sketch shadow -->
+            <ellipse cx="190" cy="300" rx="164" ry="8" fill="#141414" opacity="0.08" />
+
+            <!-- Laptop lid / screen outer frame -->
+            <path
+              d="M 48 46 C 138 42, 242 42, 332 46 C 335 110, 334 174, 331 232 C 242 234, 138 234, 49 232 C 46 174, 46 110, 48 46 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="3.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Inner screen bezel -->
+            <path
+              d="M 62 62 C 144 59, 236 59, 318 62 C 320 116, 319 168, 317 216 C 236 218, 144 218, 63 216 C 61 168, 61 116, 62 62 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Webcam dot -->
+            <circle cx="190" cy="53" r="2.8" fill="#141414" />
+
+            <!-- Sonny Angel rabbit hipper resting its chin on its hands atop the laptop bezel -->
+            <g transform="translate(56, -24)" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Tall pointed rabbit-hood ears with inner ear outlines -->
+              <path
+                d="M 21 36 C 14 23, 14 8, 19 2 C 25 6, 29 20, 28 34"
+                fill="#ffffff"
+                stroke-width="2.7"
+              />
+              <path
+                d="M 21 30 C 18 21, 18 12, 20 8 C 23 11, 25 20, 24 29"
+                fill="none"
+                stroke-width="1.6"
+              />
+              <path
+                d="M 33 34 C 31 20, 33 6, 39 2 C 45 8, 46 23, 40 36"
+                fill="#ffffff"
+                stroke-width="2.7"
+              />
+              <path
+                d="M 36 29 C 35 20, 36 11, 39 8 C 41 12, 41 21, 39 30"
+                fill="none"
+                stroke-width="1.6"
+              />
+
+              <!-- Fitted Sonny Angel hood outer silhouette -->
+              <path
+                d="M 15 62 C 11 45, 17 32, 30 32 C 43 32, 49 45, 45 62 Z"
+                fill="#ffffff"
+                stroke-width="2.8"
+              />
+
+              <!-- Chubby round cherub face framed by the hood arch -->
+              <path
+                d="M 18 62 C 16 49, 21 43, 30 43 C 39 43, 44 49, 42 62 C 39 68, 21 68, 18 62 Z"
+                fill="#ffffff"
+                stroke-width="2.2"
+              />
+
+              <!-- Tiny arched Sonny Angel eyebrows -->
+              <path d="M 22 49 Q 23.5 47.5, 25 49 M 35 49 Q 36.5 47.5, 38 49" stroke-width="1.5" />
+
+              <!-- Iconic side-glancing round eyes with tiny sparkle dots -->
+              <ellipse cx="24.5" cy="55.5" rx="3.1" ry="2.7" fill="#ffffff" stroke-width="1.7" />
+              <circle cx="25.5" cy="55.6" r="1.8" fill="#141414" stroke="none" />
+              <circle cx="26.1" cy="54.9" r="0.6" fill="#ffffff" stroke="none" />
+
+              <ellipse cx="35.5" cy="55.5" rx="3.1" ry="2.7" fill="#ffffff" stroke-width="1.7" />
+              <circle cx="36.5" cy="55.6" r="1.8" fill="#141414" stroke="none" />
+              <circle cx="37.1" cy="54.9" r="0.6" fill="#ffffff" stroke="none" />
+
+              <!-- Tiny eyelashes & sweet cherub smile -->
+              <path d="M 21 53.5 L 19.8 52.3 M 39 53.5 L 40.2 52.3" stroke-width="1.3" />
+              <path d="M 27.5 62 Q 30 64.2, 32.5 62" stroke-width="1.6" />
+
+              <!-- Little hands & forearms resting flat on the laptop edge cupping its chin -->
+              <path
+                d="M 6 70 C 6 65, 12 63, 17 61 C 20 60, 23 63, 25 66 C 26 69, 23 71, 18 71 L 8 71 C 6.5 71, 6 70.5, 6 70 Z"
+                fill="#ffffff"
+                stroke-width="2.4"
+              />
+              <path
+                d="M 54 70 C 54 65, 48 63, 43 61 C 40 60, 37 63, 35 66 C 34 69, 37 71, 42 71 L 52 71 C 53.5 71, 54 70.5, 54 70 Z"
+                fill="#ffffff"
+                stroke-width="2.4"
+              />
+            </g>
+
+            <!-- Clean minimalist web screen hint -->
+            <path d="M 64 80 L 316 81" stroke="#141414" stroke-width="1.7" stroke-linecap="round" opacity="0.55" />
+            <circle cx="74" cy="71" r="2.2" fill="#141414" opacity="0.7" />
+            <circle cx="83" cy="71" r="2.2" fill="#141414" opacity="0.7" />
+            <circle cx="92" cy="71" r="2.2" fill="#141414" opacity="0.7" />
+            <text
+              x="176"
+              y="150"
+              text-anchor="middle"
+              font-family="Courier New, monospace"
+              font-size="14"
+              font-weight="700"
+              fill="#141414"
+              opacity="0.72"
+            >&lt;web design /&gt;</text>
+
+            <!-- Cute sticky note on top-right of screen: "DELIVER AMAZING WORK" (from your sketch!) -->
+            <g transform="translate(263, 52) rotate(3)">
+              <path
+                d="M 2 2 L 62 0 L 63 52 L 50 57 L 0 56 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+              />
+              <path d="M 50 57 L 52 48 L 63 52" fill="#ffffff" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" />
+              <text x="31" y="18" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">DELIVER</text>
+              <text x="31" y="32" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">AMAZING</text>
+              <text x="31" y="46" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">WORK</text>
+            </g>
+
+            <!-- Laptop base / keyboard deck (clean minimal deck matching your sketch!) -->
+            <path
+              d="M 48 232 L 22 292 C 134 297, 246 297, 358 292 L 332 232 Z"
+              fill="#ffffff"
+              stroke="#141414"
+              stroke-width="3.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Dark trackpad block (matching your sketch's clean dark rectangle!) -->
+            <path
+              d="M 136 268 L 244 268 L 248 282 L 132 282 Z"
+              fill="#141414"
+              stroke="#141414"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+            <!-- Subtle keyboard hint lines -->
+            <path
+              d="M 64 247 L 316 247 M 56 257 L 324 257"
+              stroke="#141414"
+              stroke-width="1.6"
+              stroke-dasharray="12 6"
+              stroke-linecap="round"
+              opacity="0.35"
+            />
+          </svg>
+        </a>
+
+        <!-- =====================================================
+             4. CLOSED GRAPHIC PROJECTS SPIRAL NOTEBOOK (front-left of desk) -> Zooms into table & opens top-down book!
+             ===================================================== -->
+        <button
+          type="button"
+          class="desk-item item-book"
+          id="item-book"
+          aria-expanded="false"
+          aria-controls="book-reader"
+          aria-label="Open graphic design portfolio notebook on the table"
+        >
+          <span class="item-tag">graphic projects</span>
+          <svg viewBox="0 0 260 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground contact shadow directly underneath the lying-flat notebook -->
+            <path
+              d="M 22 106 L 150 181 C 156 184, 163 184, 169 180 L 238 136 C 242 133, 242 128, 236 125 L 154 166 L 26 98 Z"
+              fill="#141414"
+              opacity="0.09"
+            />
+
+            <g stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Bottom cover lip peeking under the page block -->
+              <path
+                d="M 22 93 C 20 98, 22 103, 27 106 L 148 176 C 155 180, 162 180, 169 176 L 228 137 C 234 133, 236 128, 236 122 L 236 112 L 156 156 L 24 84 Z"
+                fill="#ffffff"
+                stroke-width="3.6"
+              />
+
+              <!-- White 3D page block sandwiched between top and bottom covers -->
+              <path
+                d="M 23 86 L 151 160 C 155 162, 160 162, 164 160 L 234 115 L 232 129 C 231 132, 229 135, 226 137 L 166 175 C 160 178, 154 178, 148 175 L 26 104 C 23 102, 22 99, 22 95 Z"
+                fill="#ffffff"
+                stroke-width="2.8"
+              />
+              <!-- Vertical front-bottom corner fold of page block -->
+              <path d="M 157 161 L 157 177" stroke-width="2.4" />
+
+              <!-- Subtle hand-drawn page edge lines along front-left and front-right page block -->
+              <path d="M 68 121 L 101 140 M 109 144 L 146 166 M 56 120 L 118 156 M 127 161 L 149 173" stroke-width="1.8" opacity="0.72" />
+              <path d="M 167 164 L 195 146 M 203 141 L 227 125 M 167 170 L 218 137" stroke-width="1.8" opacity="0.72" />
+
+              <!-- 3 little page-marker tabs peeking out on the far-left page edge -->
+              <path d="M 23 91 L 37 99 C 39 100, 39 103, 36 103 L 22 95 Z" fill="#ffffff" stroke-width="2" />
+              <path d="M 30 99 L 44 107 C 46 108, 46 111, 43 111 L 29 103 Z" fill="#ffffff" stroke-width="2" />
+              <path d="M 38 107 L 53 115 C 55 116, 55 119, 52 119 L 37 111 Z" fill="#ffffff" stroke-width="2" />
+
+              <!-- Top rounded flat notebook cover -->
+              <path
+                d="M 97 34 C 102 31, 108 31, 114 34 L 232 102 C 238 106, 238 112, 232 116 L 165 159 C 159 163, 152 163, 146 159 L 25 89 C 20 86, 20 80, 26 76 Z"
+                fill="#ffffff"
+                stroke-width="3.6"
+              />
+
+              <!-- Clean outlined elastic closure strap along bottom-left edge, tucking over front corner -->
+              <path
+                d="M 31 73 L 165 150 C 169 153, 170 156, 170 161 L 170 174 C 170 177, 165 178, 164 175 L 164 162 C 164 159, 162 156, 159 154 L 26 77 C 28 74, 29 73, 31 73 Z"
+                fill="#ffffff"
+                stroke-width="2.6"
+              />
+
+              <!-- 7 spiral binding punch holes + chunky arched rings along top-right edge -->
+              <g>
+                <circle cx="107" cy="40" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 107 40 C 107 31, 117 27, 121 33 C 122 35, 121 37, 119 38" fill="none" stroke-width="4.6" />
+                <path d="M 107 40 C 107 31, 117 27, 121 33 C 122 35, 121 37, 119 38" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="126" cy="51" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 126 51 C 126 42, 136 38, 140 44 C 141 46, 140 48, 138 49" fill="none" stroke-width="4.6" />
+                <path d="M 126 51 C 126 42, 136 38, 140 44 C 141 46, 140 48, 138 49" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="145" cy="62" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 145 62 C 145 53, 155 49, 159 55 C 160 57, 159 59, 157 60" fill="none" stroke-width="4.6" />
+                <path d="M 145 62 C 145 53, 155 49, 159 55 C 160 57, 159 59, 157 60" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="164" cy="73" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 164 73 C 164 64, 174 60, 178 66 C 179 68, 178 70, 176 71" fill="none" stroke-width="4.6" />
+                <path d="M 164 73 C 164 64, 174 60, 178 66 C 179 68, 178 70, 176 71" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="183" cy="84" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 183 84 C 183 75, 193 71, 197 77 C 198 79, 197 81, 195 82" fill="none" stroke-width="4.6" />
+                <path d="M 183 84 C 183 75, 193 71, 197 77 C 198 79, 197 81, 195 82" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="202" cy="95" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 202 95 C 202 86, 212 82, 216 88 C 217 90, 216 92, 214 93" fill="none" stroke-width="4.6" />
+                <path d="M 202 95 C 202 86, 212 82, 216 88 C 217 90, 216 92, 214 93" fill="none" stroke="#ffffff" stroke-width="1.3" />
+
+                <circle cx="221" cy="106" r="3.1" fill="#141414" stroke="none" />
+                <path d="M 221 106 C 221 97, 231 93, 235 99 C 236 101, 235 103, 233 104" fill="none" stroke-width="4.6" />
+                <path d="M 221 106 C 221 97, 231 93, 235 99 C 236 101, 235 103, 233 104" fill="none" stroke="#ffffff" stroke-width="1.3" />
+              </g>
+            </g>
+          </svg>
+        </button>
+
+        <!-- =====================================================
+             5. SLEEPING CAT (back-right of desk, next to laptop) -> Pet Easter egg (CLICKABLE)
+             ===================================================== -->
+        <button
+          type="button"
+          class="desk-item item-cat"
+          id="item-cat"
+          aria-label="Pet the sleeping cat"
+        >
+          <span class="cat-purr-bubble" id="cat-purr-bubble" aria-live="polite">purr~</span>
+          <svg viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="140" cy="164" rx="108" ry="12" fill="#141414" opacity="0.08" />
+            <text class="cat-zzz" x="28" y="48" font-family="Courier New, monospace" font-size="17" font-weight="700" fill="#141414">z</text>
+            <text class="cat-zzz cat-zzz--2" x="14" y="31" font-family="Courier New, monospace" font-size="20" font-weight="700" fill="#141414">z</text>
+
+            <g class="cat-body">
+              <!-- Curled sleeping cat facing left (just like your sketch!) -->
+              <path
+                d="M 102 68 C 148 56, 212 68, 224 114 C 232 146, 206 164, 148 165 C 94 166, 62 152, 62 126 C 62 96, 78 74, 102 68 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Tabby back stripes -->
+              <path d="M 148 64 C 146 78, 149 88, 155 95 M 172 67 C 170 81, 173 91, 179 97 M 194 75 C 192 87, 194 95, 199 101" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+
+              <!-- Head tucked on the left side (matching your sketch!) -->
+              <path
+                d="M 42 104 C 46 86, 74 82, 98 92 C 118 102, 122 132, 106 148 C 88 162, 54 158, 42 140 C 35 129, 38 114, 42 104 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="3.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- Cat ears -->
+              <path d="M 46 96 L 34 64 L 66 86" fill="#ffffff" stroke="#141414" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 82 86 L 110 66 L 106 99" fill="#ffffff" stroke="#141414" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 46 86 L 42 75 L 55 84 M 90 86 L 101 77 L 99 91" stroke="#141414" stroke-width="1.8" stroke-linecap="round" />
+
+              <!-- Closed sleepy eyes -->
+              <path d="M 55 118 Q 62 124, 69 118" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M 81 118 Q 88 124, 95 118" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <!-- Cute nose & mouth -->
+              <path d="M 72 128 L 79 128 L 75.5 132 Z" fill="#141414" />
+              <path d="M 75.5 132 Q 72 137, 68 135 M 75.5 132 Q 79 137, 83 135" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+              <!-- Whiskers -->
+              <path d="M 44 127 L 24 124 M 43 134 L 24 138 M 106 127 L 125 124 M 105 134 L 124 138" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Tucked front paws -->
+              <path d="M 84 152 C 88 142, 108 143, 114 154 C 116 162, 100 167, 88 163 C 82 161, 82 156, 84 152 Z" fill="#ffffff" stroke="#141414" stroke-width="2.8" stroke-linecap="round" />
+
+              <!-- Curled fluffy tail wrapping gracefully on the right (like your sketch!) -->
+              <path
+                d="M 218 110 C 246 116, 256 156, 218 172 C 194 182, 174 176, 178 164 C 184 154, 214 162, 224 146 C 232 134, 226 122, 214 122"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="3.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+        </button>
+
+        <!-- =====================================================
+             6. BUZZING FLIP PHONE (3/4 sitting on flat base, facing left, below sleeping cat) -> Contact Page (CLICKABLE)
+             ===================================================== -->
+        <a
+          class="desk-item item-phone"
+          id="item-phone"
+          href="contact.html"
+          aria-label="Contact me — buzzing flip phone"
+        >
+          <span class="item-tag">contact</span>
+          <span class="phone-message-bubble" id="phone-message-bubble" aria-live="polite">
+            let’s work together?
+          </span>
+          <svg viewBox="0 0 240 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground contact shadow directly underneath the flat seated keypad base -->
+            <ellipse
+              cx="104"
+              cy="206"
+              rx="74"
+              ry="17"
+              transform="rotate(-23 104 206)"
+              fill="#141414"
+              opacity="0.1"
+            />
+
+            <!-- Hand-drawn buzz vibration arcs flanking the upright screen lid -->
+            <g class="phone-buzz-lines" stroke="#141414" stroke-linecap="round">
+              <path d="M 116 26 C 104 46, 100 72, 106 94" stroke-width="2.6" />
+              <path d="M 104 38 C 95 54, 92 74, 96 90" stroke-width="2.1" />
+              <path d="M 214 34 C 224 54, 224 80, 214 102" stroke-width="2.6" />
+              <path d="M 225 46 C 232 62, 232 80, 224 96" stroke-width="2.1" />
+            </g>
+
+            <!-- Mirrored horizontally so the sitting 3/4 flip phone faces LEFT -->
+            <g transform="translate(240, 0) scale(-1, 1)" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+
+              <!-- Stubby antenna poking out behind the hinge -->
+              <path
+                d="M 65 166 L 43 151 C 39 148, 41 142, 46 142 C 48 142, 51 144, 54 146 L 72 156 Z"
+                fill="#ffffff"
+                stroke-width="3.8"
+              />
+              <path d="M 44 150 C 46 146, 49 144, 52 145" stroke-width="2.3" />
+
+              <!-- TOP UPRIGHT FLIP LID (propped open) -->
+              <!-- Outer thick clamshell back shell -->
+              <path
+                d="M 28 50 C 24 30, 46 15, 72 17 C 94 19, 108 31, 114 53 L 135 120 C 138 129, 134 136, 126 140 L 74 159 C 66 162, 60 157, 57 148 Z"
+                fill="#ffffff"
+                stroke-width="4.4"
+              />
+              <!-- Front bezel face of upright lid -->
+              <path
+                d="M 36 51 C 34 36, 51 25, 72 27 C 90 28, 102 38, 107 56 L 128 117 C 110 130, 86 138, 66 140 L 42 72 Z"
+                fill="#ffffff"
+                stroke-width="2.9"
+              />
+              <!-- Crisp rectangular screen inside top lid -->
+              <path
+                d="M 44 45 L 94 37 L 117 108 L 68 122 Z"
+                fill="#ffffff"
+                stroke-width="3"
+              />
+
+              <!-- LOWER KEYPAD BODY (sitting flat on desk in 3/4 perspective) -->
+              <!-- Outer 3D side wall & base thickness -->
+              <path
+                d="M 62 160 C 58 148, 68 140, 82 140 L 134 128 C 146 128, 152 138, 160 144 L 210 174 C 224 183, 224 200, 208 212 C 194 223, 174 230, 156 224 L 74 182 C 66 178, 62 170, 62 160 Z"
+                fill="#ffffff"
+                stroke-width="4.4"
+              />
+              <!-- Flat top deck of seated keypad body -->
+              <path
+                d="M 74 154 C 71 145, 82 140, 94 140 L 134 132 C 144 132, 150 140, 158 146 L 207 174 C 220 182, 218 195, 204 205 C 192 214, 174 216, 160 210 L 82 168 C 75 164, 74 159, 74 154 Z"
+                fill="#ffffff"
+                stroke-width="3"
+              />
+
+              <!-- Side volume / camera buttons along visible 3D lower side wall -->
+              <path d="M 80 176 C 84 174, 92 178, 93 183 C 94 186, 90 188, 86 186 C 82 184, 79 179, 80 176 Z" fill="#ffffff" stroke-width="2.4" />
+              <path d="M 99 186 C 103 184, 111 188, 112 193 C 113 196, 109 198, 105 196 C 101 194, 98 189, 99 186 Z" fill="#ffffff" stroke-width="2.4" />
+              <path d="M 122 198 L 146 211 L 144 219 L 120 206 Z" fill="#ffffff" stroke-width="2.4" />
+
+              <!-- Wide clamshell hinge bridge connecting upright lid smoothly into flat base -->
+              <path
+                d="M 79 138 C 93 136, 110 130, 124 122 L 134 141 C 122 148, 104 155, 90 158 Z"
+                fill="#ffffff"
+                stroke-width="3"
+              />
+              <path d="M 88 154 C 104 148, 120 141, 132 135" stroke-width="2.3" />
+
+              <!-- Foreshortened navigation cluster on flat keypad deck -->
+              <ellipse cx="127" cy="162" rx="15.5" ry="9.5" transform="rotate(-19 127 162)" fill="#ffffff" stroke-width="2.7" />
+              <ellipse cx="127" cy="162" rx="6.2" ry="3.8" transform="rotate(-19 127 162)" fill="#ffffff" stroke-width="2.4" />
+              <!-- Left & right curved crescent soft keys hugging D-pad -->
+              <path d="M 103 163 C 98 170, 105 178, 122 178 L 127 174 C 115 174, 110 169, 111 163 Z" fill="#ffffff" stroke-width="2.3" />
+              <path d="M 126 149 C 138 146, 151 150, 152 160 L 146 162 C 145 155, 136 152, 127 153 Z" fill="#ffffff" stroke-width="2.3" />
+
+              <!-- Foreshortened 3x4 oval keypad buttons lying flat on the base -->
+              <g fill="#ffffff" stroke-width="2.2">
+                <!-- Row 1 -->
+                <ellipse cx="135" cy="183" rx="7.6" ry="3.8" transform="rotate(-22 135 183)" />
+                <ellipse cx="150" cy="174" rx="7.4" ry="3.7" transform="rotate(-22 150 174)" />
+                <ellipse cx="164" cy="165" rx="7.4" ry="3.7" transform="rotate(-22 164 165)" />
+                <!-- Row 2 -->
+                <ellipse cx="147" cy="190" rx="7.6" ry="3.8" transform="rotate(-22 147 190)" />
+                <ellipse cx="162" cy="181" rx="7.4" ry="3.7" transform="rotate(-22 162 181)" />
+                <ellipse cx="176" cy="172" rx="7.4" ry="3.7" transform="rotate(-22 176 172)" />
+                <!-- Row 3 -->
+                <ellipse cx="159" cy="197" rx="7.6" ry="3.8" transform="rotate(-22 159 197)" />
+                <ellipse cx="174" cy="188" rx="7.4" ry="3.7" transform="rotate(-22 174 188)" />
+                <ellipse cx="188" cy="179" rx="7.4" ry="3.7" transform="rotate(-22 188 179)" />
+                <!-- Row 4 -->
+                <ellipse cx="171" cy="204" rx="7.6" ry="3.8" transform="rotate(-22 171 204)" />
+                <ellipse cx="186" cy="195" rx="7.4" ry="3.7" transform="rotate(-22 186 195)" />
+                <ellipse cx="200" cy="186" rx="7.4" ry="3.7" transform="rotate(-22 200 186)" />
+              </g>
+
+              <!-- Front chin notch detail -->
+              <path d="M 207 202 L 199 198 C 196 197, 196 193, 200 192 L 209 196" fill="#ffffff" stroke-width="2.2" />
+            </g>
+          </svg>
+        </a>
+
+        <!-- =====================================================
+             UNDER-DESK MENU (positioned right between the desk legs like "MENU HERE")
+             ===================================================== -->
+        <nav class="desk-under-menu" aria-label="Portfolio menu">
+          <a href="#graphic" id="footer-graphic-link">graphic</a>
+          <span aria-hidden="true">·</span>
+          <a href="web.html">web</a>
+          <span aria-hidden="true">·</span>
+          <a href="about.html">about</a>
+          <span aria-hidden="true">·</span>
+          <a href="files/RESUME - CARDOSO MAIKELLY.pdf" target="_blank" rel="noopener noreferrer">cv</a>
+          <span aria-hidden="true">·</span>
+          <a href="contact.html">contact</a>
+        </nav>
+      </div>
     </main>
 
-    <end-page-message></end-page-message>
-    <site-footer></site-footer>
+    <!-- Zoomed-in Table Open Book Stage (top-down, minimal — click pages to flip, click outside to zoom out) -->
+    <section
+      class="book-reader"
+      id="book-reader"
+      aria-label="Graphic projects open sketchbook"
+      aria-hidden="true"
+    >
+      <div class="book-reader__scrim" id="book-reader-scrim"></div>
+
+      <div class="book-viewport">
+        <!-- Scaled 800x540 top-down open book canvas -->
+        <div class="ref-book-wrapper" id="ref-book-wrapper">
+          <div class="ref-book-canvas" id="ref-book-canvas">
+            <svg
+              class="ref-book-svg"
+              viewBox="0 0 800 540"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- Soft tabletop contact shadow -->
+              <path
+                d="M 28 504 C 165 516, 300 516, 400 510 C 500 516, 635 516, 772 504 L 784 516 C 640 530, 502 528, 400 521 C 298 528, 160 530, 16 516 Z"
+                fill="#141414"
+                opacity="0.1"
+                pointer-events="none"
+              />
+
+              <!-- Ribbon bookmark peeking out bottom center -->
+              <path
+                d="M 388 498 L 385 535 L 400 525 L 415 535 L 412 498"
+                fill="#141414"
+                stroke="#141414"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+                pointer-events="none"
+              />
+
+              <!-- Outer hardcover binding -->
+              <path
+                d="M 24 34 C 150 26, 286 26, 384 34 C 394 38, 406 38, 416 34 C 514 26, 650 26, 776 34 L 780 500 C 652 508, 514 508, 416 500 C 406 496, 394 496, 384 500 C 286 508, 148 508, 20 500 Z"
+                fill="#141414"
+                stroke="#141414"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                pointer-events="none"
+              />
+
+              <!-- Left stacked page edges -->
+              <path
+                d="M 36 44 L 58 40 L 58 494 L 34 490 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="3.6"
+                stroke-linejoin="round"
+                pointer-events="none"
+              />
+              <path
+                d="M 43 44 L 42 490 M 50 42 L 49 492"
+                stroke="#141414"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                opacity="0.7"
+                pointer-events="none"
+              />
+
+              <!-- Right stacked page edges -->
+              <path
+                d="M 742 40 L 764 44 L 766 490 L 742 494 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="3.6"
+                stroke-linejoin="round"
+                pointer-events="none"
+              />
+              <path
+                d="M 750 42 L 751 492 M 757 44 L 758 490"
+                stroke="#141414"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                opacity="0.7"
+                pointer-events="none"
+              />
+
+              <!-- LEFT PAGE (clickable to flip backward) -->
+              <path
+                id="book-page-hit-prev"
+                class="ref-page-hit ref-page-hit--prev"
+                d="M 56 42 C 172 34, 314 34, 400 50 L 400 492 C 314 480, 172 480, 56 492 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="4.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                role="button"
+                tabindex="0"
+                aria-label="Flip page backward"
+              />
+
+              <!-- RIGHT PAGE (clickable to flip forward) -->
+              <path
+                id="book-page-hit-next"
+                class="ref-page-hit ref-page-hit--next"
+                d="M 400 50 C 486 34, 628 34, 744 42 L 744 492 C 628 480, 486 480, 400 492 Z"
+                fill="#ffffff"
+                stroke="#141414"
+                stroke-width="4.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                role="button"
+                tabindex="0"
+                aria-label="Flip page forward"
+              />
+
+              <!-- Soft center spine gutter shading -->
+              <rect
+                x="384"
+                y="48"
+                width="32"
+                height="444"
+                fill="url(#book-gutter-grad)"
+                pointer-events="none"
+              />
+              <defs>
+                <linearGradient id="book-gutter-grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#141414" stop-opacity="0" />
+                  <stop offset="46%" stop-color="#141414" stop-opacity="0.09" />
+                  <stop offset="50%" stop-color="#141414" stop-opacity="0.16" />
+                  <stop offset="54%" stop-color="#141414" stop-opacity="0.09" />
+                  <stop offset="100%" stop-color="#141414" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Center spine stitch crease -->
+              <path
+                d="M 400 50 L 400 492"
+                stroke="#141414"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                pointer-events="none"
+              />
+
+              <!-- Subtle curled bottom-left corner -->
+              <g id="book-curl-prev" class="ref-page-curl" pointer-events="none">
+                <path
+                  d="M 56 462 C 68 463, 79 467, 88 490 L 56 492 Z"
+                  fill="#efefef"
+                  stroke="#141414"
+                  stroke-width="2.4"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Subtle curled bottom-right corner -->
+              <g id="book-curl-next" class="ref-page-curl" pointer-events="none">
+                <path
+                  d="M 744 462 C 732 463, 721 467, 712 490 L 744 492 Z"
+                  fill="#efefef"
+                  stroke="#141414"
+                  stroke-width="2.4"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+
+            <div class="ref-page-slot ref-page-slot--left" id="page-left-slot"></div>
+            <div class="ref-page-slot ref-page-slot--right" id="page-right-slot"></div>
+
+            <div class="ref-book-flip-fx" id="ref-book-flip-fx" aria-hidden="true">
+              <div class="ref-flip-leaf"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hanging Doodle-Frame Modal showing ALL slides of a selected project vertically -->
+    <div
+      class="doodle-lightbox"
+      id="doodle-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+      hidden
+    >
+      <div class="doodle-lightbox__backdrop" id="lightbox-backdrop"></div>
+
+      <div class="doodle-lightbox__content">
+        <button
+          type="button"
+          class="doodle-lightbox__close"
+          id="lightbox-close"
+          aria-label="Close project slides"
+        >
+          <img src="icons/close-icon.svg" alt="" aria-hidden="true">
+        </button>
+
+        <figure class="doodle-frame-figure">
+          <svg
+            class="doodle-frame-hanger"
+            viewBox="0 0 260 50"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M 22 47 C 60 33, 96 19, 126 10 C 132 8, 138 10, 144 14 C 174 30, 206 40, 238 47"
+              stroke="#141414"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="131" cy="9" r="4.2" fill="#141414" />
+          </svg>
+
+          <div class="doodle-frame-outer">
+            <span class="doodle-miter doodle-miter--tl" aria-hidden="true"></span>
+            <span class="doodle-miter doodle-miter--tr" aria-hidden="true"></span>
+            <span class="doodle-miter doodle-miter--bl" aria-hidden="true"></span>
+            <span class="doodle-miter doodle-miter--br" aria-hidden="true"></span>
+
+            <div class="doodle-frame-mat">
+              <div class="doodle-slides-header">
+                <div>
+                  <h3 id="lightbox-title"></h3>
+                  <p id="lightbox-subtitle"></p>
+                </div>
+                <span class="doodle-slides-badge" id="lightbox-count"></span>
+              </div>
+              <div class="doodle-slides-stack" id="lightbox-slides"></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
   </body>
 </html>
