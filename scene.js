@@ -318,6 +318,98 @@ if (phoneLink) {
   }
 }
 
+// 2d. Photo Booth Strip -> camera zooms into the strip, then "About me" text appears
+(() => {
+  const stripBtn = document.getElementById("item-photobooth");
+  const deskStage = document.getElementById("desk-stage");
+  const aboutReader = document.getElementById("about-reader");
+  const aboutInner = document.getElementById("about-reader-inner");
+  const aboutStrip = document.getElementById("about-reader-strip");
+  const footerAboutLink = document.getElementById("footer-about-link");
+  if (!stripBtn || !deskStage || !aboutReader || !aboutStrip) return;
+
+  const ZOOM_MS = prefersReducedMotion ? 0 : 840;
+  const FADE_MS = prefersReducedMotion ? 0 : 320;
+  let state = "closed"; // closed | opening | open | closing
+  let timer = null;
+
+  function zoomStageOntoStrip() {
+    // Measure without any current transform on the stage
+    deskStage.style.transition = "none";
+    deskStage.style.transform = "none";
+    deskStage.style.transformOrigin = "0 0";
+    const stageRect = deskStage.getBoundingClientRect();
+    const from = stripBtn.getBoundingClientRect();
+    aboutReader.scrollTop = 0;
+    const to = aboutStrip.getBoundingClientRect();
+    void deskStage.offsetWidth;
+    deskStage.style.transition = "";
+
+    const scale = to.height / from.height;
+    const fromCx = from.left + from.width / 2 - stageRect.left;
+    const fromCy = from.top + from.height / 2 - stageRect.top;
+    const tx = to.left + to.width / 2 - stageRect.left - fromCx * scale;
+    const ty = to.top + to.height / 2 - stageRect.top - fromCy * scale;
+    deskStage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  }
+
+  function openAbout(event) {
+    event?.preventDefault();
+    if (state !== "closed") return;
+    if (document.body.classList.contains("is-laptop-open")) return;
+    state = "opening";
+    window.clearTimeout(timer);
+    phoneLink?.classList.remove("is-buzzing", "has-message");
+
+    document.body.classList.add("is-about-zooming");
+    stripBtn.setAttribute("aria-expanded", "true");
+    zoomStageOntoStrip();
+
+    timer = window.setTimeout(() => {
+      document.body.classList.add("is-about-open");
+      aboutReader.setAttribute("aria-hidden", "false");
+      aboutReader.focus({ preventScroll: true });
+      state = "open";
+    }, ZOOM_MS);
+  }
+
+  function closeAbout() {
+    if (state !== "open") return;
+    state = "closing";
+    window.clearTimeout(timer);
+    document.body.classList.remove("is-about-open");
+    aboutReader.setAttribute("aria-hidden", "true");
+
+    timer = window.setTimeout(() => {
+      deskStage.style.transform = "";
+      timer = window.setTimeout(() => {
+        document.body.classList.remove("is-about-zooming");
+        deskStage.style.transformOrigin = "";
+        stripBtn.setAttribute("aria-expanded", "false");
+        stripBtn.focus({ preventScroll: true });
+        state = "closed";
+      }, ZOOM_MS);
+    }, FADE_MS);
+  }
+
+  stripBtn.addEventListener("click", openAbout);
+  footerAboutLink?.addEventListener("click", openAbout);
+
+  // Click anywhere outside the text (the dotted paper or the big strip) to zoom back out
+  aboutReader.addEventListener("click", (event) => {
+    if (event.target.closest(".about-reader__text")) return;
+    closeAbout();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state === "open") closeAbout();
+  });
+
+  if (window.location.hash === "#about") {
+    window.setTimeout(openAbout, 300);
+  }
+})();
+
 // 3. Subtle hand-drawn scribble boil for hovered items
 const boilTurbulence = document.getElementById("scribble-turbulence");
 if (boilTurbulence && !prefersReducedMotion) {

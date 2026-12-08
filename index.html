@@ -464,7 +464,10 @@
              ===================================================== -->
         <a
           class="desk-item item-photobooth"
+          id="item-photobooth"
           href="about.html"
+          aria-expanded="false"
+          aria-controls="about-reader"
           aria-label="About me — photo booth strip"
         >
           <span class="item-tag">about me</span>
@@ -1129,7 +1132,7 @@
           <span aria-hidden="true">·</span>
           <a href="web.html" id="footer-web-link">web &amp; email</a>
           <span aria-hidden="true">·</span>
-          <a href="about.html">about</a>
+          <a href="about.html" id="footer-about-link">about</a>
           <span aria-hidden="true">·</span>
           <a href="contact.html" id="footer-contact-link">contact</a>
           <span aria-hidden="true">·</span>
@@ -1137,6 +1140,41 @@
         </nav>
       </div>
     </main>
+
+    <!-- Zoomed-in Photo Booth Strip "About Me" View (click photo strip to open, click outside / Esc to return to desk) -->
+    <section
+      class="about-reader"
+      id="about-reader"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-reader-title"
+      aria-hidden="true"
+      tabindex="-1"
+      title="Click outside the text to return to desk"
+    >
+      <div class="about-reader__inner" id="about-reader-inner">
+        <!-- Invisible placeholder: marks where the zoomed desk strip lands (the real strip shows through) -->
+        <div class="about-reader__strip" id="about-reader-strip" aria-hidden="true"></div>
+
+        <article class="about-reader__text">
+          <h2 class="about-reader__title" id="about-reader-title">
+            Hi, I’m <span class="about-reader__name">Maikelly Cardoso<svg class="about-reader__name-doodle" viewBox="0 0 200 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M 1 12 C 40 7, 90 6, 130 8 C 160 9, 184 10, 199 7" stroke="#141414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></span>, creative web designer made in Brazil.
+          </h2>
+
+          <p>
+            I’m a Web &amp; Graphic Designer with a background in education and a growing focus on digital marketing.
+            I specialize in creating visually engaging, user-friendly digital experiences, from landing pages and
+            websites to email campaigns and marketing assets.
+          </p>
+
+          <p>
+            With a combination of design skills, technical knowledge, and an eye for detail, I enjoy turning ideas into
+            effective digital experiences that connect creativity with purpose.
+          </p>
+
+        </article>
+      </div>
+    </section>
 
     <!-- Complete Bird's-Eye Top-Down Open Spiral Notebook View (click pages to flip, click outside to return to desk) -->
     <section
