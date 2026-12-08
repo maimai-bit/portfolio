@@ -1,20 +1,18 @@
 /* =========================================================
-   Zoomed-In Table Open Book Stage (minimal, zero nav chrome)
+   Full Bird's-Eye Top-Down Desk + Open Spiral Notebook View
    ========================================================= */
 
 .book-reader {
   position: fixed;
   inset: 0;
   z-index: 400;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--paper);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.32s ease,
-    visibility 0s linear 0.32s;
+    opacity 0.78s cubic-bezier(0.25, 0.1, 0.25, 1),
+    visibility 0s linear 0.78s;
 }
 
 body.is-book-open .book-reader {
@@ -22,18 +20,25 @@ body.is-book-open .book-reader {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 0.36s ease 0.06s,
+    opacity 0.84s cubic-bezier(0.25, 0.1, 0.25, 1),
     visibility 0s linear 0s;
 }
 
-/* Click anywhere outside the angled book to zoom back out */
+/* Full-bleed top-down desk backdrop — clicking outside the notebook returns to front desk */
 
 .book-reader__scrim {
   position: absolute;
   inset: 0;
-  background: transparent;
+  background: var(--paper);
   cursor: zoom-out;
   z-index: 0;
+  overflow: hidden;
+}
+
+.topdown-desk-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .book-viewport {
@@ -41,28 +46,27 @@ body.is-book-open .book-reader {
   z-index: 5;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
 }
 
 /* =========================================================
-   Scaled 800x540 Top-Down Open Book Canvas
+   Tilted (-17deg) 800x540 Top-Down Open Spiral Notebook
    ========================================================= */
 
 .ref-book-wrapper {
-  position: relative;
-  width: min(670px, 86vw);
+  position: absolute;
+  left: 44.5%;
+  top: 44.5%;
+  width: min(595px, 48vw);
   aspect-ratio: 800 / 540;
-  max-height: 62vh;
+  max-height: 60vh;
   pointer-events: none;
-  transform: scale(0.86);
-  transition: transform 0.58s cubic-bezier(0.22, 1.12, 0.36, 1) 0.08s;
+  transform: translate(-50%, -50%) rotate(-17deg) scale(0.95);
+  transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }
 
 body.is-book-open .ref-book-wrapper {
-  transform: scale(1);
+  transform: translate(-50%, -50%) rotate(-17deg) scale(1);
 }
 
 .ref-book-canvas {
@@ -77,13 +81,39 @@ body.is-book-open .ref-book-wrapper {
   perspective: 1800px;
 }
 
-.ref-book-svg {
+.ref-book-svg,
+.ref-book-spirals {
   position: absolute;
   inset: 0;
   width: 800px;
   height: 540px;
   display: block;
   pointer-events: none;
+}
+
+.ref-book-spirals {
+  z-index: 16;
+}
+
+/* Dynamic page-stack thickness: right stack thins out as you reach the last page */
+
+.book-stack-layer {
+  transition: opacity 0.35s ease;
+}
+
+.ref-book-canvas[data-spread-pos="start"] .stack-left-thick,
+.ref-book-canvas[data-spread-pos="start"] .stack-left-mid {
+  opacity: 0;
+}
+
+.ref-book-canvas[data-spread-pos="mid"] .stack-left-thick,
+.ref-book-canvas[data-spread-pos="mid"] .stack-right-thick {
+  opacity: 0;
+}
+
+.ref-book-canvas[data-spread-pos="end"] .stack-right-thick,
+.ref-book-canvas[data-spread-pos="end"] .stack-right-mid {
+  opacity: 0;
 }
 
 /* Clickable left & right page polygons to flip backward / forward */
@@ -107,32 +137,85 @@ body.is-book-open .ref-book-wrapper {
   stroke-dasharray: 12 6;
 }
 
-.ref-page-curl {
-  transition: opacity 0.22s ease;
+/* Interactive right page leaf — lifts gently after opening to hint flipping */
+
+.ref-right-page-surface {
+  position: absolute;
+  left: 411px;
+  top: 34px;
+  width: 349px;
+  height: 452px;
+  background: var(--paper);
+  border: 4.4px solid var(--ink);
+  border-radius: 16px 0 0 12px;
+  transform-origin: left center;
+  transform: perspective(1500px) rotateY(0deg);
+  z-index: 6;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, box-shadow 0.25s ease;
 }
 
-.ref-page-curl.is-hidden {
-  opacity: 0;
+.ref-right-page-surface:hover:not(.is-disabled) {
+  background: #fcfcfc;
 }
 
-/* Upright straight top-down project slots centered inside each page */
+.ref-right-page-surface.is-disabled {
+  cursor: default;
+}
+
+.ref-right-page-surface:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 4px;
+}
+
+.ref-right-page-surface.is-peeking {
+  animation: page-peek-hint 2.2s cubic-bezier(0.38, 0.04, 0.26, 1) forwards;
+}
+
+@keyframes page-peek-hint {
+  0% {
+    transform: perspective(1500px) rotateY(0deg);
+    box-shadow: 0 0 0 rgba(20, 20, 20, 0);
+  }
+  28% {
+    transform: perspective(1500px) rotateY(-34deg);
+    box-shadow: 16px 14px 26px rgba(20, 20, 20, 0.2);
+  }
+  50% {
+    transform: perspective(1500px) rotateY(-7deg);
+    box-shadow: 4px 5px 10px rgba(20, 20, 20, 0.07);
+  }
+  74% {
+    transform: perspective(1500px) rotateY(-25deg);
+    box-shadow: 12px 10px 20px rgba(20, 20, 20, 0.16);
+  }
+  100% {
+    transform: perspective(1500px) rotateY(0deg);
+    box-shadow: 0 0 0 rgba(20, 20, 20, 0);
+  }
+}
+
+/* Project slots centered cleanly inside each open spiral page (clear of spiral holes) */
 
 .ref-page-slot {
   position: absolute;
-  top: 72px;
-  width: 284px;
-  height: 386px;
+  top: 58px;
+  width: 288px;
+  height: 396px;
   z-index: 4;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.32s ease;
 }
 
 .ref-page-slot--left {
-  left: 84px;
+  left: 66px;
 }
 
 .ref-page-slot--right {
-  left: 432px;
+  top: 20px;
+  left: 31px;
 }
 
 .ref-page-slot.is-swapping {
@@ -180,34 +263,37 @@ body.is-book-open .ref-book-wrapper {
 .book-project-card__num {
   font-size: 13px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--ink);
 }
 
-/* Clicking the project frame opens all slides; stays completely still on hover */
+/* Clicking the project image opens all slides; borderless and still on hover */
 
 .book-project-card__frame {
   position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
-  border: 2.5px solid var(--ink);
-  border-radius: 10px 5px 12px 6px / 6px 12px 5px 10px;
-  background: #fafafa;
-  padding: 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
   pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 3px 4px 0 rgba(20, 20, 20, 0.1);
-  transition: box-shadow 0.2s ease;
+  box-shadow: none;
 }
 
-.book-project-card__frame:hover,
-.book-project-card__frame:focus-visible {
-  box-shadow: 4px 5px 0 var(--ink);
+.book-project-card__frame:hover {
+  box-shadow: none;
   outline: none;
+}
+
+.book-project-card__frame:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 4px;
 }
 
 .book-project-card__frame img {
@@ -215,22 +301,53 @@ body.is-book-open .ref-book-wrapper {
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .book-project-card__foot {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--ink);
 }
 
-.book-project-card__slides {
-  font-weight: 700;
+/* Minimal end-of-notebook closing page on the final spread */
+
+.book-end-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
   color: var(--ink);
-  white-space: nowrap;
+  font-family: var(--font-mono);
+  pointer-events: none;
+  user-select: none;
+}
+
+.book-end-page__star {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.book-end-page__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--ink);
+}
+
+.book-end-page__squiggle {
+  width: 72px;
+  height: 10px;
+  display: block;
 }
 
 /* =========================================================
@@ -239,10 +356,10 @@ body.is-book-open .ref-book-wrapper {
 
 .ref-book-flip-fx {
   position: absolute;
-  top: 44px;
-  left: 56px;
-  width: 688px;
-  height: 448px;
+  top: 34px;
+  left: 40px;
+  width: 720px;
+  height: 452px;
   pointer-events: none;
   z-index: 12;
   opacity: 0;
@@ -267,7 +384,7 @@ body.is-book-open .ref-book-wrapper {
   left: 50%;
   border-radius: 0 6px 6px 0;
   transform-origin: left center;
-  animation: topdown-flip-next 0.56s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+  animation: topdown-flip-next 0.85s cubic-bezier(0.42, 0.05, 0.22, 1) forwards;
 }
 
 .ref-book-flip-fx.is-flipping-prev {
@@ -278,7 +395,7 @@ body.is-book-open .ref-book-wrapper {
   left: 0;
   border-radius: 6px 0 0 6px;
   transform-origin: right center;
-  animation: topdown-flip-prev 0.56s cubic-bezier(0.42, 0.04, 0.22, 1) forwards;
+  animation: topdown-flip-prev 0.85s cubic-bezier(0.42, 0.05, 0.22, 1) forwards;
 }
 
 @keyframes topdown-flip-next {
@@ -312,7 +429,7 @@ body.is-book-open .ref-book-wrapper {
 }
 
 /* =========================================================
-   Hanging Doodle-Frame Modal: Full Vertical Project Slides
+   Clean Frameless Overlay: Full Vertical Project Slides
    ========================================================= */
 
 .doodle-lightbox {
@@ -322,7 +439,7 @@ body.is-book-open .ref-book-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 2.5vw, 28px);
+  padding: clamp(20px, 4vh, 48px) clamp(16px, 4vw, 48px);
 }
 
 .doodle-lightbox[hidden] {
@@ -332,12 +449,10 @@ body.is-book-open .ref-book-wrapper {
 .doodle-lightbox__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.9);
-  background-image: radial-gradient(rgba(20, 20, 20, 0.055) 1px, transparent 1px);
-  background-size: 22px 22px;
-  backdrop-filter: blur(5px);
-  cursor: pointer;
-  animation: lightbox-fade 0.22s ease both;
+  background: rgba(20, 20, 20, 0.42);
+  backdrop-filter: blur(4px);
+  cursor: zoom-out;
+  animation: lightbox-fade 0.24s ease both;
 }
 
 @keyframes lightbox-fade {
@@ -348,18 +463,19 @@ body.is-book-open .ref-book-wrapper {
 .doodle-lightbox__content {
   position: relative;
   z-index: 2;
-  width: min(940px, 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  width: min(860px, 84vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
   animation: lightbox-pop 0.34s var(--spring) both;
 }
 
 @keyframes lightbox-pop {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.95);
+    transform: translateY(16px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -367,179 +483,20 @@ body.is-book-open .ref-book-wrapper {
   }
 }
 
-.doodle-lightbox__close {
-  position: fixed;
-  top: clamp(12px, 2.2vw, 24px);
-  right: clamp(12px, 2.2vw, 26px);
-  width: 50px;
-  height: 50px;
-  border: 0;
-  background: var(--paper);
-  border-radius: 50%;
-  padding: 4px;
-  cursor: pointer;
-  pointer-events: auto;
-  z-index: 12;
-  transition: transform 0.32s var(--spring);
-}
-
-.doodle-lightbox__close img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.doodle-lightbox__close:hover {
-  transform: scale(1.12) rotate(8deg);
-}
-
-.doodle-lightbox__close:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.doodle-lightbox__close:focus-visible {
-  outline: 2px dashed var(--ink);
-  outline-offset: 4px;
-}
-
-.doodle-frame-figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(900px, 90vw);
-  pointer-events: auto;
-}
-
-.doodle-frame-hanger {
-  width: min(230px, 48vw);
-  height: auto;
-  display: block;
-  margin-bottom: -4px;
-  pointer-events: none;
-}
-
-.doodle-frame-outer {
-  position: relative;
-  width: 100%;
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 14px 8px 16px 10px / 10px 16px 8px 14px;
-  padding: clamp(14px, 2vw, 22px);
-  box-shadow:
-    6px 8px 0 var(--ink),
-    0 20px 44px rgba(20, 20, 20, 0.12);
-}
-
-.doodle-miter {
-  position: absolute;
-  width: 22px;
-  height: 2px;
-  background: var(--ink);
-  pointer-events: none;
-}
-
-.doodle-miter--tl {
-  top: 10px;
-  left: 3px;
-  transform: rotate(42deg);
-}
-
-.doodle-miter--tr {
-  top: 10px;
-  right: 3px;
-  transform: rotate(-42deg);
-}
-
-.doodle-miter--bl {
-  bottom: 10px;
-  left: 3px;
-  transform: rotate(-42deg);
-}
-
-.doodle-miter--br {
-  bottom: 10px;
-  right: 3px;
-  transform: rotate(42deg);
-}
-
-.doodle-frame-mat {
-  border: 2.4px solid var(--ink);
-  border-radius: 4px 8px 5px 7px / 7px 5px 8px 4px;
-  background: #fafafa;
-  padding: clamp(16px, 2.2vw, 26px);
-  max-height: 80vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* Header inside doodle mat */
-
-.doodle-slides-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 1.8px dashed rgba(20, 20, 20, 0.3);
-}
-
-.doodle-slides-header h3 {
-  margin: 0;
-  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.doodle-slides-header p {
-  margin: 3px 0 0;
-  font-size: clamp(0.76rem, 0.95vw, 0.88rem);
-  color: var(--muted);
-}
-
-.doodle-slides-badge {
-  flex: 0 0 auto;
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 4px 11px;
-  border: 1.8px solid var(--ink);
-  border-radius: 200px 14px 190px 12px / 12px 190px 14px 200px;
-  background: var(--paper);
-}
-
-/* Vertical stack: one full-width slide after the other */
+/* Frameless vertical image stack */
 
 .doodle-slides-stack {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.2vw, 24px);
+  gap: clamp(12px, 1.8vw, 20px);
 }
 
-.doodle-slide-card {
-  margin: 0;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 10px 5px 12px 6px / 6px 12px 5px 10px;
-  padding: clamp(8px, 1.2vw, 12px);
-  box-shadow: 3px 4px 0 rgba(20, 20, 20, 0.08);
-}
-
-.doodle-slide-card img {
+.doodle-slide-img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
-  border-radius: 2px;
-  background: #fafafa;
-}
-
-.doodle-slide-card figcaption {
-  margin-top: 8px;
-  font-size: 0.78rem;
-  color: var(--muted);
-  padding: 0 2px;
+  box-shadow: 0 12px 32px rgba(20, 20, 20, 0.22);
 }
 
 /* =========================================================
@@ -548,10 +505,18 @@ body.is-book-open .ref-book-wrapper {
 
 @media (max-width: 820px) {
   .ref-book-wrapper {
-    width: 94vw;
+    left: 50%;
+    top: 48%;
+    width: 92vw;
+    max-height: 70vh;
+    transform: translate(-50%, -50%) rotate(-5deg) scale(0.92);
   }
 
-  .doodle-frame-figure {
-    width: 94vw;
+  body.is-book-open .ref-book-wrapper {
+    transform: translate(-50%, -50%) rotate(-5deg) scale(1);
+  }
+
+  .doodle-lightbox__content {
+    width: 92vw;
   }
 }

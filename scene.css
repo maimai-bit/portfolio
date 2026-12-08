@@ -52,7 +52,7 @@ body.scene-home {
   padding: clamp(16px, 2.2vw, 26px) 20px 0;
   position: relative;
   z-index: 12;
-  transition: opacity 0.34s ease;
+  transition: opacity 0.72s ease-in-out;
 }
 
 body.scene-home .scene-header {
@@ -84,6 +84,7 @@ body.scene-home .scene-header {
   padding: clamp(16px, 2.4vw, 30px) clamp(10px, 2.5vw, 28px) 0;
   position: relative;
   z-index: 10;
+  transition: opacity 0.72s ease-in-out;
 }
 
 .desk-stage {
@@ -94,8 +95,8 @@ body.scene-home .scene-header {
   margin: 0 auto;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transform-origin: 31% 46%;
-  transition: transform 0.68s cubic-bezier(0.32, 0.04, 0.18, 1);
+  transform-origin: 50.6% 36.5%;
+  transition: transform 0.84s cubic-bezier(0.25, 0.08, 0.2, 1);
 }
 
 /* Hand-drawn room + shelf + desk backdrop */
@@ -220,16 +221,7 @@ body.scene-home .scene-header {
    Decorative non-clickable prop placements
    ========================================================= */
 
-/* Taped cute cat sketch frame on right wall */
-.prop-cat-frame {
-  left: 71.2%;
-  top: 9.7%;
-  width: 9.2%;
-  transform: rotate(2deg);
-  z-index: 5;
-}
-
-/* Owala bottle + 3-tier hexagonal pencil organizer tucked cleanly inside the table */
+/* Water bottle + 3-tier hexagonal pencil organizer tucked cleanly inside the table */
 .prop-desk-tools {
   left: 28.4%;
   top: 23.2%;
@@ -268,6 +260,13 @@ body.scene-home .scene-header {
   z-index: 8;
 }
 
+/* Sit the hover tag cleanly in the open space below PORTFOLIO and right of the Sonny Angel ears */
+.item-laptop .item-tag {
+  top: -4%;
+  bottom: auto;
+  left: 58%;
+}
+
 /* 4. Front-Left Closed Spiral Notebook — Graphic projects (zooms into table & opens top-down book) */
 .item-book {
   left: 23.2%;
@@ -288,8 +287,8 @@ body.scene-home .scene-header {
 
 /* 5. Back-Right Sleeping Cat — Cozy interactive companion (no hover lift/tag) */
 .item-cat {
-  left: 62.4%;
-  top: 27.9%;
+  left: 61.1%;
+  top: 28.8%;
   width: 14.2%;
   --rest-rot: 0deg;
   z-index: 9;
@@ -366,47 +365,607 @@ body.scene-home .scene-header {
 }
 
 /* =========================================================
-   Camera Zoom-In onto the Table when the Sketchbook Opens
+   Complete Scene Switch (Notebook / Phone) & Laptop Zoom View
    ========================================================= */
 
-body.is-book-open {
+body.is-book-open,
+body.is-contact-open,
+body.is-laptop-open {
   overflow: hidden;
 }
 
-body.is-book-open .desk-stage {
-  transform: scale(2.15);
-}
-
 body.is-book-open .scene-header,
-body.is-book-open .desk-under-menu {
+body.is-book-open .desk-stage-wrap,
+body.is-contact-open .scene-header,
+body.is-contact-open .desk-stage-wrap {
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.72s ease-in-out;
+}
+
+/* Laptop Zoom-In (smooth camera zoom onto the desk laptop, matching reference!) */
+
+.laptop-zoom-scrim {
+  position: absolute;
+  inset: -120%;
+  z-index: 16;
+  cursor: zoom-out;
   pointer-events: none;
 }
 
-body.is-book-open .desk-item,
-body.is-book-open .desk-prop {
+body.is-laptop-open .laptop-zoom-scrim {
+  pointer-events: auto;
+}
+
+body.is-laptop-open .scene-header,
+body.is-laptop-open .desk-under-menu {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.52s ease;
+}
+
+body.is-laptop-open .desk-stage {
+  transform: scale(2.55);
+}
+
+body.is-laptop-open .desk-item:not(.item-laptop) {
   pointer-events: none;
 }
 
-body.is-book-open .item-book {
+body.is-laptop-open .item-laptop {
+  z-index: 24;
+  cursor: default;
+  will-change: auto;
+}
+
+body.is-laptop-open .item-laptop:hover,
+body.is-laptop-open .item-laptop:focus-visible,
+body.is-laptop-open .item-laptop:active {
+  z-index: 24;
+  transform: translate3d(0, 0, 0);
+  outline: none;
+}
+
+body.is-laptop-open .item-laptop:hover svg,
+body.is-laptop-open .item-laptop:focus-visible svg {
+  filter: drop-shadow(0 4px 0 rgba(20, 20, 20, 0.04));
+}
+
+body.is-laptop-open .item-laptop .item-tag {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.laptop-screen-chrome {
   opacity: 0;
+  transition: opacity 0.42s ease 0.16s;
 }
 
-/* Gently nudge items right around the front-left table spot so the top-down open book sits cleanly on crisp full-ink desk */
-body.is-book-open .prop-desk-tools {
-  transform: translate(-18%, -18%);
+body.is-laptop-open .laptop-screen-chrome {
+  opacity: 1;
 }
 
-body.is-book-open .item-laptop {
-  transform: translate3d(14%, -14%, 0);
+/* Two bouncy hand-drawn folders inside the zoomed laptop screen */
+
+.laptop-screen-folders {
+  position: absolute;
+  left: 17%;
+  top: 40%;
+  width: 64%;
+  height: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.46s ease 0.22s;
+  z-index: 6;
 }
 
-body.is-book-open .item-phone {
-  transform: translate3d(26%, 6%, 0) rotate(var(--rest-rot, 0deg));
+body.is-laptop-open .laptop-screen-folders {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-body.is-book-open .item-cat {
-  transform: translate3d(24%, -6%, 0);
+.laptop-folder {
+  flex: 0 1 44%;
+  border: 0;
+  background: none;
+  padding: 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  text-align: center;
+  outline: none;
+}
+
+.laptop-folder__icon-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56%;
+  min-width: 28px;
+  max-width: 44px;
+}
+
+.laptop-folder__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: none !important;
+  transform-origin: center bottom;
+  transition: transform 0.28s var(--spring);
+}
+
+.laptop-folder__shadow {
+  display: block;
+  width: 72%;
+  height: 3px;
+  margin-top: -1px;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.14);
+  transition: transform 0.28s var(--spring), opacity 0.28s ease;
+}
+
+body.is-laptop-open .laptop-folder--emails .laptop-folder__svg {
+  animation: folder-bounce 3.2s ease-in-out 0.45s infinite;
+}
+
+body.is-laptop-open .laptop-folder--emails .laptop-folder__shadow {
+  animation: folder-shadow-bounce 3.2s ease-in-out 0.45s infinite;
+}
+
+body.is-laptop-open .laptop-folder--web .laptop-folder__svg {
+  animation: folder-bounce 3.2s ease-in-out 2.05s infinite;
+}
+
+body.is-laptop-open .laptop-folder--web .laptop-folder__shadow {
+  animation: folder-shadow-bounce 3.2s ease-in-out 2.05s infinite;
+}
+
+/* Hovering or focusing either folder stops both so they stay calm and re-sync on leave */
+.laptop-screen-folders:has(.laptop-folder:hover, .laptop-folder:focus-visible) .laptop-folder__svg,
+.laptop-screen-folders:has(.laptop-folder:hover, .laptop-folder:focus-visible) .laptop-folder__shadow {
+  animation: none !important;
+}
+
+.laptop-folder:hover .laptop-folder__svg,
+.laptop-folder:focus-visible .laptop-folder__svg {
+  transform: translateY(-4px) scale(1.1) rotate(-3deg);
+}
+
+.laptop-folder:hover .laptop-folder__shadow,
+.laptop-folder:focus-visible .laptop-folder__shadow {
+  transform: scaleX(0.76);
+  opacity: 0.55;
+}
+
+.laptop-folder:focus-visible {
+  outline: 1.5px dashed var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.laptop-folder__label-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: none !important;
+}
+
+@keyframes folder-bounce {
+  0%, 28%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  4% {
+    transform: translateY(1px) scale(1.07, 0.92);
+  }
+  12% {
+    transform: translateY(-6.5px) scale(0.95, 1.07);
+  }
+  19% {
+    transform: translateY(0.5px) scale(1.04, 0.96);
+  }
+  24% {
+    transform: translateY(-2px) scale(0.99, 1.02);
+  }
+}
+
+@keyframes folder-shadow-bounce {
+  0%, 28%, 100% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  12% {
+    transform: scaleX(0.68);
+    opacity: 0.45;
+  }
+  24% {
+    transform: scaleX(0.86);
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 720px) {
+  body.is-laptop-open .desk-stage {
+    transform: scale(2.45);
+  }
+}
+
+/* =========================================================
+   Full Bird's-Eye Top-Down Flip Phone Contact View
+   ========================================================= */
+
+.contact-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: var(--paper);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.78s cubic-bezier(0.25, 0.1, 0.25, 1),
+    visibility 0s linear 0.78s;
+}
+
+body.is-contact-open .contact-reader {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.84s cubic-bezier(0.25, 0.1, 0.25, 1),
+    visibility 0s linear 0s;
+}
+
+.contact-reader__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  cursor: zoom-out;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.topdown-contact-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.contact-viewport {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contact-phone-wrapper {
+  position: absolute;
+  left: 50.5%;
+  top: 41.5%;
+  height: min(510px, 66vh);
+  aspect-ratio: 300 / 560;
+  max-width: 72vw;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(31deg) scale(0.95);
+  transition: transform 0.96s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+body.is-contact-open .contact-phone-wrapper {
+  transform: translate(-50%, -50%) rotate(31deg) scale(1);
+}
+
+.contact-phone-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 560px;
+  transform-origin: 0 0;
+  transform: scale(var(--phone-scale, 1));
+  pointer-events: none;
+}
+
+.contact-phone-svg {
+  position: absolute;
+  inset: 0;
+  width: 300px;
+  height: 560px;
+  display: block;
+  pointer-events: none;
+}
+
+.contact-softkey-hit {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: fill 0.18s ease;
+}
+
+.contact-softkey-hit:hover {
+  fill: #efefef;
+}
+
+/* Interactive Retro LCD Screen inside top-down flip phone */
+
+.contact-phone-screen {
+  position: absolute;
+  left: 78px;
+  top: 56px;
+  width: 144px;
+  height: 172px;
+  border-radius: 6px;
+  padding: 6px 8px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  pointer-events: auto;
+  z-index: 8;
+}
+
+.phone-screen__status {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  opacity: 0.72;
+}
+
+.phone-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 9px;
+}
+
+.phone-signal i {
+  display: block;
+  width: 2.5px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.phone-signal i:nth-child(1) { height: 3px; }
+.phone-signal i:nth-child(2) { height: 5px; }
+.phone-signal i:nth-child(3) { height: 7px; }
+.phone-signal i:nth-child(4) { height: 9px; }
+
+.phone-battery {
+  position: relative;
+  width: 14px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 1.5px;
+  background: linear-gradient(to right, var(--ink) 72%, transparent 72%);
+}
+
+.phone-battery::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 1.5px;
+  width: 2px;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 0 1px 1px 0;
+}
+
+/* Main clickable screen CTA: looping envelope + "click to email me" */
+
+.phone-screen__cta {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.phone-screen__cta:hover {
+  background: rgba(20, 20, 20, 0.04);
+}
+
+.phone-screen__cta:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.contact-letter-svg {
+  width: 72px;
+  height: 64px;
+  display: block;
+  overflow: visible;
+  animation: letter-float 3.6s ease-in-out infinite;
+}
+
+.letter-flap-closed {
+  transform-origin: 44px 32px;
+  animation: letter-flap-close-seq 3.6s ease-in-out infinite;
+}
+
+.letter-flap-open {
+  transform-origin: 44px 32px;
+  animation: letter-flap-open-seq 3.6s ease-in-out infinite;
+}
+
+.letter-sheet {
+  animation: letter-sheet-peek 3.6s ease-in-out infinite;
+}
+
+.letter-sparkle {
+  transform-origin: 74px 16.5px;
+  animation: letter-sparkle-pop 3.6s ease-in-out infinite;
+}
+
+@keyframes letter-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes letter-flap-close-seq {
+  0%, 12%, 92%, 100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  21.9% {
+    transform: scaleY(0.02);
+    opacity: 1;
+  }
+  22%, 81.9% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  82% {
+    transform: scaleY(0.02);
+    opacity: 1;
+  }
+}
+
+@keyframes letter-flap-open-seq {
+  0%, 21.9%, 82.1%, 100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  22% {
+    transform: scaleY(0.02);
+    opacity: 1;
+  }
+  31%, 73% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  82% {
+    transform: scaleY(0.02);
+    opacity: 1;
+  }
+}
+
+@keyframes letter-sheet-peek {
+  0%, 28%, 74%, 100% {
+    transform: translateY(8px);
+  }
+  42%, 62% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes letter-sparkle-pop {
+  0%, 34%, 70%, 100% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  46%, 60% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.phone-screen__prompt {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+  animation: prompt-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes prompt-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* Classic flip-phone bottom soft-key prompts (LinkedIn | copy) */
+
+.phone-screen__softkeys {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1.5px dashed rgba(20, 20, 20, 0.35);
+  padding-top: 4px;
+}
+
+.phone-softkey {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.phone-softkey--icon {
+  padding: 1px 3px;
+}
+
+.phone-linkedin-svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.phone-softkey:hover,
+.phone-softkey:focus-visible {
+  background: rgba(20, 20, 20, 0.08);
+  outline: none;
+}
+
+.phone-softkey--icon:hover,
+.phone-softkey--icon:focus-visible {
+  transform: scale(1.08);
+}
+
+@media (max-width: 720px) {
+  .contact-phone-wrapper {
+    left: 50%;
+    top: 48%;
+    height: min(460px, 72vh);
+    transform: translate(-50%, -50%) rotate(10deg) scale(0.95);
+  }
+
+  body.is-contact-open .contact-phone-wrapper {
+    transform: translate(-50%, -50%) rotate(10deg) scale(1);
+  }
 }
 
 /* =========================================================
@@ -468,10 +1027,14 @@ body.is-book-open .item-cat {
   }
 }
 
+.item-phone.has-message {
+  z-index: 20;
+}
+
 .phone-message-bubble {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
+  left: 82%;
+  bottom: calc(100% + 8px);
   transform: translateX(-50%) translateY(10px) scale(0.7);
   opacity: 0;
   pointer-events: none;

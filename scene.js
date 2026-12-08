@@ -27,27 +27,295 @@ if (catBtn && catBubble) {
   });
 }
 
-// 2. Phone buzzes once per visit, then pops up "let's work together?"
+// 2. Phone buzzes & pops up "let's work together?" shortly after home load or return to tab
 if (phoneLink) {
-  const initialDelay = 2000 + Math.random() * 1500;
-  window.setTimeout(() => {
-    if (document.body.classList.contains("is-book-open")) return;
+  let buzzDelayTimer = null;
+  let buzzStopTimer = null;
+  let msgShowTimer = null;
+  let msgHideTimer = null;
 
-    if (!prefersReducedMotion) {
-      phoneLink.classList.add("is-buzzing");
-      window.setTimeout(() => {
-        phoneLink.classList.remove("is-buzzing");
-      }, 760);
+  function clearPhoneTimers() {
+    window.clearTimeout(buzzDelayTimer);
+    window.clearTimeout(buzzStopTimer);
+    window.clearTimeout(msgShowTimer);
+    window.clearTimeout(msgHideTimer);
+  }
+
+  function schedulePhoneBuzz(delayMs) {
+    clearPhoneTimers();
+    phoneLink.classList.remove("is-buzzing", "has-message");
+
+    if (
+      document.visibilityState === "hidden" ||
+      document.body.classList.contains("is-book-open") ||
+      document.body.classList.contains("is-contact-open") ||
+      document.body.classList.contains("is-laptop-open")
+    ) {
+      return;
     }
 
-    window.setTimeout(() => {
-      if (document.body.classList.contains("is-book-open")) return;
-      phoneLink.classList.add("has-message");
-      window.setTimeout(() => {
-        phoneLink.classList.remove("has-message");
-      }, 4000);
-    }, prefersReducedMotion ? 0 : 420);
-  }, initialDelay);
+    buzzDelayTimer = window.setTimeout(() => {
+      if (
+        document.visibilityState === "hidden" ||
+        document.body.classList.contains("is-book-open") ||
+        document.body.classList.contains("is-contact-open") ||
+        document.body.classList.contains("is-laptop-open")
+      ) {
+        return;
+      }
+
+      if (!prefersReducedMotion) {
+        phoneLink.classList.add("is-buzzing");
+        buzzStopTimer = window.setTimeout(() => {
+          phoneLink.classList.remove("is-buzzing");
+        }, 760);
+      }
+
+      msgShowTimer = window.setTimeout(() => {
+        if (
+          document.visibilityState === "hidden" ||
+          document.body.classList.contains("is-book-open") ||
+          document.body.classList.contains("is-contact-open") ||
+          document.body.classList.contains("is-laptop-open")
+        ) {
+          return;
+        }
+        phoneLink.classList.add("has-message");
+        msgHideTimer = window.setTimeout(() => {
+          phoneLink.classList.remove("has-message");
+        }, 4200);
+      }, prefersReducedMotion ? 0 : 420);
+    }, delayMs);
+  }
+
+  // Trigger on every page load
+  if (document.visibilityState !== "hidden") {
+    schedulePhoneBuzz(1200);
+  }
+
+  // Trigger again whenever returning to this tab from another browser tab
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      schedulePhoneBuzz(700);
+    } else {
+      clearPhoneTimers();
+      phoneLink.classList.remove("is-buzzing", "has-message");
+    }
+  });
+
+  // Trigger again when returning via browser Back/Forward cache (bfcache)
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      schedulePhoneBuzz(700);
+    }
+  });
+
+  // =========================================================
+  // 2b. Top-Down Flip Phone Contact View (same switch logic as notebook)
+  // =========================================================
+  const contactReaderEl = document.getElementById("contact-reader");
+  const contactScrimEl = document.getElementById("contact-reader-scrim");
+  const contactPhoneWrapper = document.getElementById("contact-phone-wrapper");
+  const contactPhoneCanvas = document.getElementById("contact-phone-canvas");
+  const footerContactLink = document.getElementById("footer-contact-link");
+  const contactCopyBtn = document.getElementById("contact-copy-btn");
+  const contactKeyCopy = document.getElementById("contact-key-copy");
+  const contactKeyLinkedin = document.getElementById("contact-key-linkedin");
+  const contactLinkedinLink = document.getElementById("contact-linkedin-link");
+  const contactPromptEl = document.getElementById("contact-screen-prompt");
+
+  const EMAIL_ADDRESS = "maisdesigning@gmail.com";
+  let copyResetTimer = null;
+
+  function updateContactPhoneScale() {
+    if (!contactPhoneWrapper || !contactPhoneCanvas) return;
+    const w = contactPhoneWrapper.clientWidth;
+    const h = contactPhoneWrapper.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    const scale = Math.min(w / 300, h / 560);
+    contactPhoneCanvas.style.setProperty("--phone-scale", String(scale));
+    contactPhoneCanvas.style.left = `${(w - 300 * scale) / 2}px`;
+    contactPhoneCanvas.style.top = `${(h - 560 * scale) / 2}px`;
+  }
+
+  if (contactPhoneWrapper) {
+    const contactRo = new ResizeObserver(updateContactPhoneScale);
+    contactRo.observe(contactPhoneWrapper);
+    window.addEventListener("resize", updateContactPhoneScale);
+  }
+
+  function openContactOnTable() {
+    if (!contactReaderEl) return;
+    clearPhoneTimers();
+    phoneLink.classList.remove("is-buzzing", "has-message");
+    document.body.classList.add("is-contact-open");
+    contactReaderEl.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(updateContactPhoneScale);
+    window.setTimeout(updateContactPhoneScale, 250);
+  }
+
+  function closeContactOnTable() {
+    if (!contactReaderEl || !document.body.classList.contains("is-contact-open")) return;
+    document.body.classList.remove("is-contact-open");
+    contactReaderEl.setAttribute("aria-hidden", "true");
+    phoneLink.focus({ preventScroll: true });
+  }
+
+  async function copyEmailAddress() {
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(EMAIL_ADDRESS);
+        copied = true;
+      }
+    } catch (_) {
+      copied = false;
+    }
+
+    if (!copied) {
+      const ta = document.createElement("textarea");
+      ta.value = EMAIL_ADDRESS;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        copied = true;
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    if (contactCopyBtn) contactCopyBtn.textContent = "copied ✓";
+    if (contactPromptEl) contactPromptEl.innerHTML = "email<br>copied! ✓";
+
+    window.clearTimeout(copyResetTimer);
+    copyResetTimer = window.setTimeout(() => {
+      if (contactCopyBtn) contactCopyBtn.textContent = "copy my email";
+      if (contactPromptEl) contactPromptEl.innerHTML = "click to<br>email me";
+    }, 2400);
+  }
+
+  phoneLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    openContactOnTable();
+  });
+
+  footerContactLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    openContactOnTable();
+  });
+
+  contactScrimEl?.addEventListener("click", closeContactOnTable);
+
+  contactCopyBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    copyEmailAddress();
+  });
+
+  contactKeyCopy?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    copyEmailAddress();
+  });
+
+  contactKeyLinkedin?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    contactLinkedinLink?.click();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("is-contact-open")) {
+      closeContactOnTable();
+    }
+  });
+
+  // Optional deep link (?contact=1 or #contact)
+  const contactParams = new URLSearchParams(window.location.search);
+  if (contactParams.get("contact") === "1" || window.location.hash === "#contact") {
+    openContactOnTable();
+  }
+
+  // =========================================================
+  // 2c. Zoom-In Laptop View with Two Bouncy Folders (Emails & Web Pages)
+  // =========================================================
+  const laptopBtn = document.getElementById("item-laptop");
+  const laptopScrim = document.getElementById("laptop-zoom-scrim");
+  const laptopFoldersEl = document.getElementById("laptop-screen-folders");
+  const footerWebLink = document.getElementById("footer-web-link");
+  const folderEmailsBtn = document.getElementById("folder-emails");
+  const folderWebBtn = document.getElementById("folder-web");
+
+  const selectedEmailSlides = [
+    { src: "images/omamori-email.png", alt: "Omamori — Email Design" },
+  ];
+
+  const selectedWebSlides = [
+    { src: "images/livingkiln-web.png", alt: "Living Kiln — Web Page Design" },
+    { src: "images/cindylane.png", alt: "Cindy Lane — Web Page Design" },
+    { src: "images/milica-sp-2.png", alt: "Milica — Web Page Design" },
+  ];
+
+  function openLaptopOnTable() {
+    if (!laptopBtn) return;
+    clearPhoneTimers();
+    phoneLink.classList.remove("is-buzzing", "has-message");
+    document.body.classList.add("is-laptop-open");
+    laptopBtn.setAttribute("aria-expanded", "true");
+    laptopFoldersEl?.setAttribute("aria-hidden", "false");
+  }
+
+  function closeLaptopOnTable() {
+    if (!laptopBtn || !document.body.classList.contains("is-laptop-open")) return;
+    document.body.classList.remove("is-laptop-open");
+    laptopBtn.setAttribute("aria-expanded", "false");
+    laptopFoldersEl?.setAttribute("aria-hidden", "true");
+    laptopBtn.focus({ preventScroll: true });
+  }
+
+  laptopBtn?.addEventListener("click", (event) => {
+    if (document.body.classList.contains("is-laptop-open")) return;
+    event.preventDefault();
+    openLaptopOnTable();
+  });
+
+  laptopBtn?.addEventListener("keydown", (event) => {
+    if (document.body.classList.contains("is-laptop-open")) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openLaptopOnTable();
+    }
+  });
+
+  footerWebLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    openLaptopOnTable();
+  });
+
+  laptopScrim?.addEventListener("click", closeLaptopOnTable);
+
+  folderEmailsBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    window.openPortfolioOverlay?.("Selected email designs", selectedEmailSlides);
+  });
+
+  folderWebBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    window.openPortfolioOverlay?.("Selected web page designs", selectedWebSlides);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const lightbox = document.getElementById("doodle-lightbox");
+    if (lightbox && !lightbox.hidden) return;
+    if (document.body.classList.contains("is-laptop-open")) {
+      closeLaptopOnTable();
+    }
+  });
+
+  if (contactParams.get("web") === "1" || window.location.hash === "#web") {
+    openLaptopOnTable();
+  }
 }
 
 // 3. Subtle hand-drawn scribble boil for hovered items

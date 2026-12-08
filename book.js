@@ -3,7 +3,8 @@ const graphicProjects = [
   {
     id: "rollna",
     title: "Rollna",
-    category: "Brand Identity, Packaging & Print",
+    category: "branding & graphics",
+    kind: "passion project",
     cover: "images/rollna-01.webp",
     slides: [
       { src: "images/rollna-01.webp", caption: "01 · Storefront & Brand Identity" },
@@ -14,7 +15,8 @@ const graphicProjects = [
   {
     id: "pace",
     title: "Pace+",
-    category: "Brand Identity & Packaging",
+    category: "branding & product",
+    kind: "design challenge",
     cover: "images/pace-06.webp",
     slides: [
       { src: "images/pace-06.webp", caption: "01 · Packaging Hero" },
@@ -27,7 +29,8 @@ const graphicProjects = [
   {
     id: "glora",
     title: "Glora",
-    category: "Brand Identity",
+    category: "branding",
+    kind: "school final project",
     cover: "images/glora-01.webp",
     slides: [
       { src: "images/glora-01.webp", caption: "01 · Brand Identity Cover" },
@@ -38,37 +41,23 @@ const graphicProjects = [
     ],
   },
   {
-    id: "prof-rozeni",
-    title: "Prof. Rozeni",
-    category: "Social Media Design",
-    cover: "images/post-prof-cover.webp",
-    slides: [
-      { src: "images/post-prof.webp", caption: "01 · Social Media Campaign Post" },
-    ],
-  },
-  {
     id: "fuerte",
     title: "Fuerte",
-    category: "Flyer Design",
+    category: "flyer",
+    kind: "commissioned project",
     cover: "images/fuerte-cover.png",
     slides: [
       { src: "images/fuerte.png", caption: "01 · Promotional Flyer" },
     ],
   },
-  {
-    id: "cafezin",
-    title: "Casa do Cafezin",
-    category: "Social Media Design",
-    cover: "images/casa-burger-post-cover.webp",
-    slides: [
-      { src: "images/casa-burger.webp", caption: "01 · Social Media Post" },
-    ],
-  },
 ];
 
-const totalSpreads = Math.ceil(graphicProjects.length / 2);
+// Always include the closing "the end" spread (even with an even number of projects)
+const totalSpreads = Math.floor(graphicProjects.length / 2) + 1;
 let currentSpread = 0;
 let isFlipping = false;
+let peekHintDelayTimer = null;
+let peekHintStopTimer = null;
 
 // Desk & Book Reader DOM
 const deskBookBtn = document.getElementById("item-book");
@@ -81,17 +70,12 @@ const pageLeftSlot = document.getElementById("page-left-slot");
 const pageRightSlot = document.getElementById("page-right-slot");
 const pageHitPrev = document.getElementById("book-page-hit-prev");
 const pageHitNext = document.getElementById("book-page-hit-next");
-const curlPrev = document.getElementById("book-curl-prev");
-const curlNext = document.getElementById("book-curl-next");
 const flipFxEl = document.getElementById("ref-book-flip-fx");
 
-// Vertical Full-Slides Doodle-Frame Lightbox DOM
+// Vertical Full-Slides Overlay DOM
 const lightboxEl = document.getElementById("doodle-lightbox");
 const lightboxBackdrop = document.getElementById("lightbox-backdrop");
-const lightboxClose = document.getElementById("lightbox-close");
-const lightboxTitle = document.getElementById("lightbox-title");
-const lightboxSubtitle = document.getElementById("lightbox-subtitle");
-const lightboxCount = document.getElementById("lightbox-count");
+const lightboxScroll = document.getElementById("lightbox-scroll");
 const lightboxSlidesEl = document.getElementById("lightbox-slides");
 
 const bookReducedMotion = window.matchMedia(
@@ -121,15 +105,24 @@ if (refBookWrapper) {
 }
 
 // Render 1 project onto a single angled page slot
-function renderProjectSlot(slotEl, projectIndex) {
+function renderProjectSlot(slotEl, projectIndex, side) {
   const proj = graphicProjects[projectIndex];
   if (!proj) {
-    slotEl.innerHTML = "";
+    if (side === "right") {
+      slotEl.innerHTML = `
+        <div class="book-end-page" aria-label="End of graphic design portfolio">
+          <span class="book-end-page__star" aria-hidden="true">✦</span>
+          <p class="book-end-page__title">the end</p>
+          <svg class="book-end-page__squiggle" viewBox="0 0 80 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M 4 7 C 14 2, 22 10, 32 6 C 42 2, 50 10, 60 6 C 67 3, 72 8, 76 5" stroke="#141414" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+      `;
+    } else {
+      slotEl.innerHTML = "";
+    }
     return;
   }
-
-  const slideLabel =
-    proj.slides.length === 1 ? "1 slide" : `${proj.slides.length} slides`;
 
   slotEl.innerHTML = `
     <div class="book-project-card">
@@ -141,13 +134,13 @@ function renderProjectSlot(slotEl, projectIndex) {
         type="button"
         class="book-project-card__frame"
         data-project-index="${projectIndex}"
-        aria-label="Open ${proj.title} — ${slideLabel}"
+        aria-label="Open ${proj.title}"
       >
         <img src="${proj.cover}" alt="${proj.title} — ${proj.category}" loading="eager">
       </button>
       <div class="book-project-card__foot">
-        <span>${proj.category.split(",")[0]}</span>
-        <span class="book-project-card__slides">${slideLabel}</span>
+        <span>${proj.category}</span>
+        <span>${proj.kind}</span>
       </div>
     </div>
   `;
@@ -163,16 +156,49 @@ function renderSpread(spreadIndex) {
   const leftIdx = spreadIndex * 2;
   const rightIdx = leftIdx + 1;
 
-  renderProjectSlot(pageLeftSlot, leftIdx);
-  renderProjectSlot(pageRightSlot, rightIdx);
+  renderProjectSlot(pageLeftSlot, leftIdx, "left");
+  renderProjectSlot(pageRightSlot, rightIdx, "right");
 
   const atStart = spreadIndex <= 0;
   const atEnd = spreadIndex >= totalSpreads - 1;
 
   pageHitPrev?.classList.toggle("is-disabled", atStart);
   pageHitNext?.classList.toggle("is-disabled", atEnd);
-  curlPrev?.classList.toggle("is-hidden", atStart);
-  curlNext?.classList.toggle("is-hidden", atEnd);
+
+  if (refBookCanvas) {
+    const pos = atStart ? "start" : atEnd ? "end" : "mid";
+    refBookCanvas.dataset.spreadPos = pos;
+  }
+}
+
+function clearPeekHint() {
+  window.clearTimeout(peekHintDelayTimer);
+  window.clearTimeout(peekHintStopTimer);
+  pageHitNext?.classList.remove("is-peeking");
+}
+
+function schedulePeekHint() {
+  clearPeekHint();
+  if (bookReducedMotion || currentSpread >= totalSpreads - 1) return;
+
+  peekHintDelayTimer = window.setTimeout(() => {
+    if (
+      !document.body.classList.contains("is-book-open") ||
+      isFlipping ||
+      currentSpread >= totalSpreads - 1 ||
+      (lightboxEl && !lightboxEl.hidden)
+    ) {
+      return;
+    }
+
+    pageHitNext?.classList.remove("is-peeking");
+    void pageHitNext?.offsetWidth;
+    pageHitNext?.classList.add("is-peeking");
+
+    peekHintStopTimer = window.setTimeout(() => {
+      pageHitNext?.classList.remove("is-peeking");
+    }, 2250);
+  }, 1100);
 }
 
 function flipToSpread(targetSpread) {
@@ -184,6 +210,8 @@ function flipToSpread(targetSpread) {
   ) {
     return;
   }
+
+  clearPeekHint();
 
   if (bookReducedMotion) {
     currentSpread = targetSpread;
@@ -204,14 +232,14 @@ function flipToSpread(targetSpread) {
   window.setTimeout(() => {
     currentSpread = targetSpread;
     renderSpread(currentSpread);
-  }, 250);
+  }, 390);
 
   window.setTimeout(() => {
     pageLeftSlot.classList.remove("is-swapping");
     pageRightSlot.classList.remove("is-swapping");
     flipFxEl.classList.remove("is-flipping-next", "is-flipping-prev");
     isFlipping = false;
-  }, 560);
+  }, 860);
 }
 
 // =========================================================
@@ -227,10 +255,12 @@ function openBookOnTable() {
   renderSpread(currentSpread);
   requestAnimationFrame(updateBookScale);
   window.setTimeout(updateBookScale, 250);
+  schedulePeekHint();
 }
 
 function closeBookOnTable() {
   if (!bookReaderEl) return;
+  clearPeekHint();
   closeProjectLightbox();
   document.body.classList.remove("is-book-open");
   bookReaderEl.setAttribute("aria-hidden", "true");
@@ -242,31 +272,36 @@ function closeBookOnTable() {
 // Full Vertical Project Slides inside Doodle Frame
 // =========================================================
 
-function openProjectLightbox(projectIndex) {
-  const proj = graphicProjects[projectIndex];
-  if (!proj || !lightboxEl) return;
+function openSlidesOverlay(ariaLabel, slides) {
+  if (!lightboxEl || !lightboxSlidesEl || !slides?.length) return;
+  clearPeekHint();
 
-  lightboxTitle.textContent = proj.title;
-  lightboxSubtitle.textContent = proj.category;
-  lightboxCount.textContent =
-    proj.slides.length === 1 ? "1 slide" : `${proj.slides.length} slides`;
-
-  lightboxSlidesEl.innerHTML = proj.slides
+  lightboxEl.setAttribute("aria-label", ariaLabel);
+  lightboxSlidesEl.innerHTML = slides
     .map(
-      (slide) => `
-      <figure class="doodle-slide-card">
-        <img src="${slide.src}" alt="${proj.title} — ${slide.caption}" loading="eager">
-        <figcaption>${slide.caption}</figcaption>
-      </figure>
-    `
+      (slide) =>
+        `<img class="doodle-slide-img" src="${slide.src}" alt="${slide.alt || ariaLabel}" loading="eager">`
     )
     .join("");
 
   lightboxEl.hidden = false;
-  const mat = lightboxEl.querySelector(".doodle-frame-mat");
-  if (mat) mat.scrollTop = 0;
-  lightboxClose?.focus({ preventScroll: true });
+  if (lightboxScroll) lightboxScroll.scrollTop = 0;
+  lightboxEl.focus({ preventScroll: true });
 }
+
+function openProjectLightbox(projectIndex) {
+  const proj = graphicProjects[projectIndex];
+  if (!proj) return;
+  openSlidesOverlay(
+    `${proj.title} slides`,
+    proj.slides.map((slide) => ({
+      src: slide.src,
+      alt: `${proj.title} — ${slide.caption}`,
+    }))
+  );
+}
+
+window.openPortfolioOverlay = openSlidesOverlay;
 
 function closeProjectLightbox() {
   if (!lightboxEl || lightboxEl.hidden) return;
@@ -307,8 +342,7 @@ pageHitNext?.addEventListener("keydown", (event) => {
   }
 });
 
-// Close doodle-frame lightbox via X button or clicking anywhere outside
-lightboxClose?.addEventListener("click", closeProjectLightbox);
+// Close overlay by clicking anywhere outside or pressing Escape
 lightboxBackdrop?.addEventListener("click", closeProjectLightbox);
 
 document.addEventListener("keydown", (event) => {
