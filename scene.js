@@ -118,7 +118,7 @@ if (phoneLink) {
   const contactPhoneWrapper = document.getElementById("contact-phone-wrapper");
   const contactPhoneCanvas = document.getElementById("contact-phone-canvas");
   const footerContactLink = document.getElementById("footer-contact-link");
-  const contactCopyBtn = document.getElementById("contact-copy-btn");
+  const contactEmailBtn = document.getElementById("contact-email-link");
   const contactKeyCopy = document.getElementById("contact-key-copy");
   const contactKeyLinkedin = document.getElementById("contact-key-linkedin");
   const contactLinkedinLink = document.getElementById("contact-linkedin-link");
@@ -187,13 +187,11 @@ if (phoneLink) {
       document.body.removeChild(ta);
     }
 
-    if (contactCopyBtn) contactCopyBtn.textContent = "copied ✓";
     if (contactPromptEl) contactPromptEl.innerHTML = "email<br>copied! ✓";
 
     window.clearTimeout(copyResetTimer);
     copyResetTimer = window.setTimeout(() => {
-      if (contactCopyBtn) contactCopyBtn.textContent = "copy my email";
-      if (contactPromptEl) contactPromptEl.innerHTML = "click to<br>email me";
+      if (contactPromptEl) contactPromptEl.innerHTML = "click to copy<br>my email";
     }, 2400);
   }
 
@@ -209,7 +207,7 @@ if (phoneLink) {
 
   contactScrimEl?.addEventListener("click", closeContactOnTable);
 
-  contactCopyBtn?.addEventListener("click", (event) => {
+  contactEmailBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
     copyEmailAddress();
   });
@@ -242,6 +240,9 @@ if (phoneLink) {
   const laptopBtn = document.getElementById("item-laptop");
   const laptopScrim = document.getElementById("laptop-zoom-scrim");
   const laptopFoldersEl = document.getElementById("laptop-screen-folders");
+  const laptopWebEl = document.getElementById("laptop-screen-web");
+  const laptopWebGridEl = document.getElementById("laptop-web-grid");
+  const laptopWebBackBtn = document.getElementById("laptop-web-back");
   const footerWebLink = document.getElementById("footer-web-link");
   const folderEmailsBtn = document.getElementById("folder-emails");
   const folderWebBtn = document.getElementById("folder-web");
@@ -250,16 +251,90 @@ if (phoneLink) {
     { src: "images/omamori-email.png", alt: "Omamori — Email Design" },
   ];
 
-  const selectedWebSlides = [
-    { src: "images/livingkiln-web.png", alt: "Living Kiln — Web Page Design" },
-    { src: "images/cindylane.png", alt: "Cindy Lane — Web Page Design" },
-    { src: "images/milica-sp-2.png", alt: "Milica — Web Page Design" },
+  const selectedWebProjects = [
+    {
+      title: "Amber Skye Academy",
+      thumb: "web/thumbs/amberskye.jpg",
+      full: "web/full/amberskye.jpg",
+      alt: "Amber Skye Academy — Make Believe course web page",
+    },
+    {
+      title: "Gal Zippor",
+      thumb: "web/thumbs/galzippor.jpg",
+      full: "web/full/galzippor.jpg",
+      alt: "Gal Zippor — Realistic illustrations course web page",
+    },
+    {
+      title: "Ginkgozee",
+      thumb: "web/thumbs/ginkgozee.jpg",
+      full: "web/full/ginkgozee.jpg",
+      alt: "Ginkgozee — Bugs & Botanicals course web page",
+    },
+    {
+      title: "Milica Mastelica",
+      thumb: "web/thumbs/milica.jpg",
+      full: "web/full/milica.jpg",
+      alt: "Milica Mastelica — Background painting for animation web page",
+    },
+    {
+      title: "Taalweg",
+      thumb: "web/thumbs/taalweg.jpg",
+      full: "web/full/taalweg.jpg",
+      alt: "Taalweg — Dutch A1 course web page",
+    },
   ];
+
+  if (laptopWebGridEl) {
+    laptopWebGridEl.innerHTML = selectedWebProjects
+      .map(
+        (proj, index) => `
+          <button
+            type="button"
+            class="laptop-web-frame"
+            role="listitem"
+            data-web-index="${index}"
+            aria-label="Open full screenshot of ${proj.title}"
+            title="${proj.title}"
+          >
+            <img src="${proj.thumb}" alt="${proj.alt}" loading="lazy">
+          </button>
+        `
+      )
+      .join("");
+
+    laptopWebGridEl.addEventListener("click", (event) => {
+      const frameBtn = event.target.closest(".laptop-web-frame");
+      if (!frameBtn) return;
+      event.stopPropagation();
+      const proj = selectedWebProjects[Number(frameBtn.dataset.webIndex)];
+      if (!proj) return;
+      window.openPortfolioOverlay?.(`${proj.title} — Web page design`, [
+        { src: proj.full, alt: proj.alt },
+      ]);
+    });
+  }
+
+  function openLaptopWebView() {
+    if (!laptopBtn) return;
+    laptopBtn.classList.add("is-web-view");
+    laptopFoldersEl?.setAttribute("aria-hidden", "true");
+    laptopWebEl?.setAttribute("aria-hidden", "false");
+  }
+
+  function closeLaptopWebView() {
+    if (!laptopBtn) return;
+    laptopBtn.classList.remove("is-web-view");
+    laptopWebEl?.setAttribute("aria-hidden", "true");
+    if (document.body.classList.contains("is-laptop-open")) {
+      laptopFoldersEl?.setAttribute("aria-hidden", "false");
+    }
+  }
 
   function openLaptopOnTable() {
     if (!laptopBtn) return;
     clearPhoneTimers();
     phoneLink.classList.remove("is-buzzing", "has-message");
+    closeLaptopWebView();
     document.body.classList.add("is-laptop-open");
     laptopBtn.setAttribute("aria-expanded", "true");
     laptopFoldersEl?.setAttribute("aria-hidden", "false");
@@ -267,6 +342,7 @@ if (phoneLink) {
 
   function closeLaptopOnTable() {
     if (!laptopBtn || !document.body.classList.contains("is-laptop-open")) return;
+    closeLaptopWebView();
     document.body.classList.remove("is-laptop-open");
     laptopBtn.setAttribute("aria-expanded", "false");
     laptopFoldersEl?.setAttribute("aria-hidden", "true");
@@ -301,7 +377,13 @@ if (phoneLink) {
 
   folderWebBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    window.openPortfolioOverlay?.("Selected web page designs", selectedWebSlides);
+    openLaptopWebView();
+  });
+
+  laptopWebBackBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeLaptopWebView();
+    folderWebBtn?.focus({ preventScroll: true });
   });
 
   document.addEventListener("keydown", (event) => {
@@ -309,7 +391,12 @@ if (phoneLink) {
     const lightbox = document.getElementById("doodle-lightbox");
     if (lightbox && !lightbox.hidden) return;
     if (document.body.classList.contains("is-laptop-open")) {
-      closeLaptopOnTable();
+      if (laptopBtn?.classList.contains("is-web-view")) {
+        closeLaptopWebView();
+        folderWebBtn?.focus({ preventScroll: true });
+      } else {
+        closeLaptopOnTable();
+      }
     }
   });
 

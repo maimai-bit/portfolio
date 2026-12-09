@@ -436,15 +436,6 @@ body.is-laptop-open .item-laptop .item-tag {
   pointer-events: none;
 }
 
-.laptop-screen-chrome {
-  opacity: 0;
-  transition: opacity 0.42s ease 0.16s;
-}
-
-body.is-laptop-open .laptop-screen-chrome {
-  opacity: 1;
-}
-
 /* Two bouncy hand-drawn folders inside the zoomed laptop screen */
 
 .laptop-screen-folders {
@@ -459,13 +450,20 @@ body.is-laptop-open .laptop-screen-chrome {
   gap: 7%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.46s ease 0.22s;
+  transition: opacity 0.34s ease 0.18s, transform 0.34s ease 0.18s;
   z-index: 6;
 }
 
 body.is-laptop-open .laptop-screen-folders {
   opacity: 1;
   pointer-events: auto;
+}
+
+body.is-laptop-open .item-laptop.is-web-view .laptop-screen-folders {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.95);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .laptop-folder {
@@ -593,6 +591,124 @@ body.is-laptop-open .laptop-folder--web .laptop-folder__shadow {
     transform: scaleX(0.86);
     opacity: 0.72;
   }
+}
+
+/* Selected web pages one-frame gallery inside the zoomed laptop screen */
+
+.laptop-screen-web {
+  position: absolute;
+  left: 17%;
+  top: 28.4%;
+  width: 65.5%;
+  height: 41.4%;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 7;
+}
+
+body.is-laptop-open .item-laptop.is-web-view .laptop-screen-web {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  transition: opacity 0.3s ease 0.12s, transform 0.3s var(--spring) 0.12s;
+}
+
+.laptop-screen-web__bar {
+  flex: 0 0 auto;
+  width: 68%;
+  display: flex;
+  align-items: center;
+  padding: 0 1%;
+  margin-bottom: 2%;
+}
+
+.laptop-web-back {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  width: 58%;
+  max-width: 56px;
+  outline: none;
+  transition: transform 0.22s var(--spring), opacity 0.2s ease;
+}
+
+.laptop-web-back:hover,
+.laptop-web-back:focus-visible {
+  transform: translateX(-1.5px);
+}
+
+.laptop-web-back:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.laptop-web-back__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: none !important;
+}
+
+.laptop-web-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 5% 3%;
+  padding: 1% 1% 2%;
+}
+
+.laptop-web-frame {
+  position: relative;
+  flex: 0 0 30.6%;
+  aspect-ratio: 16 / 10;
+  border: 0.9px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0.8px 1.1px 0 rgba(20, 20, 20, 0.18);
+  transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+  outline: none;
+}
+
+.laptop-web-frame:hover,
+.laptop-web-frame:focus-visible {
+  z-index: 2;
+  transform: translateY(-1.2px) scale(1.06);
+  box-shadow: 1.1px 2px 0 var(--ink);
+}
+
+.laptop-web-frame:active {
+  transform: translateY(-0.4px) scale(1.02);
+}
+
+.laptop-web-frame:focus-visible {
+  outline: 1.2px dashed var(--ink);
+  outline-offset: 1.5px;
+}
+
+.laptop-web-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 
 @media (max-width: 720px) {
@@ -928,6 +1044,11 @@ body.is-contact-open .contact-phone-wrapper {
 .phone-screen__cta {
   flex: 1;
   width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1067,7 +1188,7 @@ body.is-contact-open .contact-phone-wrapper {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   border-top: 1.5px dashed rgba(20, 20, 20, 0.35);
   padding-top: 4px;
 }
@@ -1093,7 +1214,8 @@ body.is-contact-open .contact-phone-wrapper {
 }
 
 .phone-softkey--icon {
-  padding: 1px 3px;
+  gap: 5px;
+  padding: 1px 4px;
 }
 
 .phone-linkedin-svg {

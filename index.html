@@ -669,14 +669,6 @@
               />
             </g>
 
-            <!-- Minimal window bar (only fades in once zoomed into the laptop) -->
-            <g class="laptop-screen-chrome">
-              <path d="M 64 80 L 316 81" stroke="#141414" stroke-width="1.7" stroke-linecap="round" opacity="0.55" />
-              <circle cx="74" cy="71" r="2.2" fill="#141414" opacity="0.7" />
-              <circle cx="83" cy="71" r="2.2" fill="#141414" opacity="0.7" />
-              <circle cx="92" cy="71" r="2.2" fill="#141414" opacity="0.7" />
-            </g>
-
             <!-- Cute sticky note on top-right of screen: "DELIVER AMAZING WORK" (from your sketch!) -->
             <g transform="translate(263, 52) rotate(3)">
               <path
@@ -787,6 +779,24 @@
                 <text x="60" y="21.5" text-anchor="middle" font-family="Courier New, monospace" font-size="9.0" font-weight="700" fill="#141414">web pages</text>
               </svg>
             </button>
+          </div>
+
+          <!-- Interactive web pages gallery shown on the laptop screen after clicking "view selected web pages" -->
+          <div class="laptop-screen-web" id="laptop-screen-web" aria-hidden="true">
+            <div class="laptop-screen-web__bar">
+              <button
+                type="button"
+                class="laptop-web-back"
+                id="laptop-web-back"
+                aria-label="Back to folders"
+              >
+                <svg class="laptop-web-back__svg" viewBox="0 0 92 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M 11 9 L 4 9 M 7.5 5.5 L 4 9 L 7.5 12.5" stroke="#141414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <text x="16" y="12.5" font-family="Courier New, monospace" font-size="10" font-weight="700" fill="#141414">web pages</text>
+                </svg>
+              </button>
+            </div>
+            <div class="laptop-web-grid" id="laptop-web-grid" role="list" aria-label="Selected web pages"></div>
           </div>
         </div>
 
@@ -1935,12 +1945,12 @@
                 <span class="phone-battery"></span>
               </div>
 
-              <!-- Main clickable screen area: looping animated letter + "click to email me" -->
-              <a
+              <!-- Main clickable screen area: looping animated letter + "click to copy my email" -->
+              <button
+                type="button"
                 class="phone-screen__cta"
                 id="contact-email-link"
-                href="mailto:maisdesigning@gmail.com"
-                aria-label="Email Maikelly at maisdesigning@gmail.com"
+                aria-label="Copy email address maisdesigning@gmail.com"
               >
                 <svg
                   class="contact-letter-svg"
@@ -2006,11 +2016,11 @@
                 </svg>
 
                 <span class="phone-screen__prompt" id="contact-screen-prompt">
-                  click to<br>email me
+                  click to copy<br>my email
                 </span>
-              </a>
+              </button>
 
-              <!-- Classic Y2K flip-phone bottom soft-key prompts: LinkedIn | copy email -->
+              <!-- Classic Y2K flip-phone bottom soft-key prompt: LinkedIn -->
               <div class="phone-screen__softkeys">
                 <a
                   class="phone-softkey phone-softkey--icon"
@@ -2027,13 +2037,8 @@
                     <path d="M 6.8 10.8 L 9 10.8 L 9 17.4 L 6.8 17.4 Z" fill="#141414" />
                     <path d="M 11.1 10.8 L 13.2 10.8 L 13.2 11.8 C 13.6 11.1, 14.5 10.5, 15.6 10.5 C 17.4 10.5, 18.2 11.7, 18.2 13.6 L 18.2 17.4 L 16 17.4 L 16 14 C 16 13, 15.6 12.3, 14.6 12.3 C 13.7 12.3, 13.3 13, 13.3 14 L 13.3 17.4 L 11.1 17.4 Z" fill="#141414" />
                   </svg>
+                  <span>linkedin</span>
                 </a>
-                <button
-                  type="button"
-                  class="phone-softkey"
-                  id="contact-copy-btn"
-                  aria-label="Copy email address maisdesigning@gmail.com"
-                >copy my email</button>
               </div>
             </div>
           </div>
