@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Maikelly Cardoso — interactive hand-drawn desk portfolio.">
     <title>Maikelly Cardoso | Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="scene.css">
     <link rel="stylesheet" href="book.css">
     <script defer src="scene.js"></script>
@@ -679,9 +682,9 @@
                 stroke-linejoin="round"
               />
               <path d="M 50 57 L 52 48 L 63 52" fill="#ffffff" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" />
-              <text x="31" y="18" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">DELIVER</text>
-              <text x="31" y="32" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">AMAZING</text>
-              <text x="31" y="46" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#141414">WORK</text>
+              <text x="31" y="18" text-anchor="middle" font-family="Caveat, Bradley Hand, Segoe Script, cursive" font-size="11.5" font-weight="700" fill="#141414">Deliver</text>
+              <text x="31" y="32" text-anchor="middle" font-family="Caveat, Bradley Hand, Segoe Script, cursive" font-size="11.5" font-weight="700" fill="#141414">Amazing</text>
+              <text x="31" y="46" text-anchor="middle" font-family="Caveat, Bradley Hand, Segoe Script, cursive" font-size="11.5" font-weight="700" fill="#141414">Work</text>
             </g>
 
             <!-- Laptop base / keyboard deck (perspective MacBook keyboard + white outlined trackpad!) -->
@@ -790,9 +793,9 @@
                 id="laptop-web-back"
                 aria-label="Back to folders"
               >
-                <svg class="laptop-web-back__svg" viewBox="0 0 92 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <svg class="laptop-web-back__svg" viewBox="0 0 40 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M 11 9 L 4 9 M 7.5 5.5 L 4 9 L 7.5 12.5" stroke="#141414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  <text x="16" y="12.5" font-family="Courier New, monospace" font-size="10" font-weight="700" fill="#141414">web pages</text>
+                  <text x="16" y="12.5" font-family="Courier New, monospace" font-size="8" font-weight="700" fill="#141414">back</text>
                 </svg>
               </button>
             </div>
@@ -903,7 +906,6 @@
           id="item-cat"
           aria-label="Pet the sleeping cat"
         >
-          <span class="cat-purr-bubble" id="cat-purr-bubble" aria-live="polite">purr~</span>
           <svg viewBox="0 0 280 185" fill="none" xmlns="http://www.w3.org/2000/svg">
             <ellipse cx="148" cy="166" rx="110" ry="9" fill="#141414" opacity="0.08" />
             <text class="cat-zzz" x="28" y="46" font-family="Courier New, monospace" font-size="17" font-weight="700" fill="#141414">z</text>
@@ -1180,6 +1182,12 @@
           <p>
             With a combination of design skills, technical knowledge, and an eye for detail, I enjoy turning ideas into
             effective digital experiences that connect creativity with purpose.
+          </p>
+
+          <p class="about-reader__links">
+            <a href="https://www.behance.net/1sugar99ice" target="_blank" rel="noopener noreferrer">behance ↗</a>
+            <a href="https://www.linkedin.com/in/maidesignshere" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+            <a href="mailto:maisdesigning@gmail.com">maisdesigning@gmail.com</a>
           </p>
 
         </article>
@@ -2057,6 +2065,7 @@
       hidden
     >
       <div class="doodle-lightbox__backdrop" id="lightbox-backdrop"></div>
+      <a class="doodle-lightbox__live" id="lightbox-live" href="#" target="_blank" rel="noopener noreferrer" hidden>see live ↗</a>
 
       <div class="doodle-lightbox__content" id="lightbox-scroll">
         <div class="doodle-slides-stack" id="lightbox-slides"></div>

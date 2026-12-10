@@ -11,11 +11,8 @@ const purrMessages = ["purr~", "zzz... ♡", "mrrp!", "*snuggles*", "don't wake 
 let purrIndex = 0;
 let purrTimer = null;
 
-if (catBtn && catBubble) {
+if (catBtn) {
   catBtn.addEventListener("click", () => {
-    catBubble.textContent = purrMessages[purrIndex % purrMessages.length];
-    purrIndex += 1;
-
     catBtn.classList.remove("is-purring");
     void catBtn.offsetWidth;
     catBtn.classList.add("is-purring");
@@ -253,64 +250,104 @@ if (phoneLink) {
 
   const selectedWebProjects = [
     {
-      title: "Amber Skye Academy",
-      thumb: "web/thumbs/amberskye.jpg",
-      full: "web/full/amberskye.jpg",
-      alt: "Amber Skye Academy — Make Believe course web page",
+      title: "Conçu pour se démarquer",
+      thumb: "web/thumbs/concu.jpg",
+      full: "web/full/concu.jpg",
+      live: "https://francouebourdin.com/Concu-pour-se-demarquer",
+      alt: "Conçu pour se démarquer — character stylization course web page",
     },
     {
-      title: "Gal Zippor",
-      thumb: "web/thumbs/galzippor.jpg",
-      full: "web/full/galzippor.jpg",
-      alt: "Gal Zippor — Realistic illustrations course web page",
+      title: "Gavin Manners",
+      thumb: "web/thumbs/gavinmanners.jpg",
+      full: "web/full/gavinmanners.jpg",
+      live: "https://www.gavinmannerscourses.com/course",
+      alt: "Gavin Manners — course waiting list web page",
     },
     {
-      title: "Ginkgozee",
-      thumb: "web/thumbs/ginkgozee.jpg",
-      full: "web/full/ginkgozee.jpg",
-      alt: "Ginkgozee — Bugs & Botanicals course web page",
+      title: "Wings & Wonder",
+      thumb: "web/thumbs/wingswonder.jpg",
+      full: "web/full/wingswonder.jpg",
+      live: "https://amie-howard.mykajabi.com/wings-and-wonder",
+      alt: "Wings & Wonder — bird drawing course web page",
     },
     {
       title: "Milica Mastelica",
       thumb: "web/thumbs/milica.jpg",
       full: "web/full/milica.jpg",
+      live: "https://milicamastelica.com/backgroundpainting",
       alt: "Milica Mastelica — Background painting for animation web page",
     },
     {
-      title: "Taalweg",
+      title: "Dutch A1 Course / Taalweg",
       thumb: "web/thumbs/taalweg.jpg",
       full: "web/full/taalweg.jpg",
+      live: "https://www.taalwegcursussen.com/course-a1",
       alt: "Taalweg — Dutch A1 course web page",
     },
   ];
 
-  if (laptopWebGridEl) {
-    laptopWebGridEl.innerHTML = selectedWebProjects
+  const selectedEmailProjects = [
+    {
+      title: "Gavin Manners 1",
+      thumb: "web/thumbs/gavin-email-1.jpg",
+      full: "web/full/gavin-email-1.jpg",
+      alt: "Gavin Manners — FAQ email design",
+    },
+    {
+      title: "Gavin Manners 2",
+      thumb: "web/thumbs/gavin-email-2.jpg",
+      full: "web/full/gavin-email-2.jpg",
+      alt: "Gavin Manners — email design",
+    },
+    {
+      title: "Tpiola",
+      thumb: "web/thumbs/tpiola-email.jpg",
+      full: "web/full/tpiola-email.jpg",
+      alt: "Tpiola — community email design",
+    },
+  ];
+
+  let currentGalleryList = selectedWebProjects;
+  let currentGalleryLabel = "Web page design";
+  let lastGalleryFolderBtn = folderWebBtn;
+
+  function renderLaptopGallery(list, label) {
+    if (!laptopWebGridEl) return;
+    currentGalleryList = list;
+    currentGalleryLabel = label;
+    laptopWebGridEl.innerHTML = list
       .map(
         (proj, index) => `
           <button
             type="button"
-            class="laptop-web-frame"
+            class="laptop-web-card"
             role="listitem"
             data-web-index="${index}"
-            aria-label="Open full screenshot of ${proj.title}"
+            aria-label="Open full view of ${proj.title}"
             title="${proj.title}"
           >
-            <img src="${proj.thumb}" alt="${proj.alt}" loading="lazy">
+            <span class="laptop-web-frame">
+              <img src="${proj.thumb}" alt="${proj.alt}" loading="lazy">
+            </span>
+            <span class="laptop-web-card__title">${proj.title}</span>
           </button>
         `
       )
       .join("");
+  }
+
+  if (laptopWebGridEl) {
+    renderLaptopGallery(selectedWebProjects, "Web page design");
 
     laptopWebGridEl.addEventListener("click", (event) => {
-      const frameBtn = event.target.closest(".laptop-web-frame");
+      const frameBtn = event.target.closest(".laptop-web-card");
       if (!frameBtn) return;
       event.stopPropagation();
-      const proj = selectedWebProjects[Number(frameBtn.dataset.webIndex)];
+      const proj = currentGalleryList[Number(frameBtn.dataset.webIndex)];
       if (!proj) return;
-      window.openPortfolioOverlay?.(`${proj.title} — Web page design`, [
+      window.openPortfolioOverlay?.(`${proj.title} — ${currentGalleryLabel}`, [
         { src: proj.full, alt: proj.alt },
-      ]);
+      ], proj.live);
     });
   }
 
@@ -330,8 +367,14 @@ if (phoneLink) {
     }
   }
 
+  let laptopJustOpened = false;
+
   function openLaptopOnTable() {
     if (!laptopBtn) return;
+    laptopJustOpened = true;
+    window.setTimeout(() => {
+      laptopJustOpened = false;
+    }, 0);
     clearPhoneTimers();
     phoneLink.classList.remove("is-buzzing", "has-message");
     closeLaptopWebView();
@@ -370,20 +413,32 @@ if (phoneLink) {
 
   laptopScrim?.addEventListener("click", closeLaptopOnTable);
 
+  // Clicking anywhere outside the laptop (and outside the full-view overlay) zooms back out
+  document.addEventListener("click", (event) => {
+    if (!document.body.classList.contains("is-laptop-open")) return;
+    if (laptopJustOpened) return;
+    if (event.target.closest("#item-laptop, #doodle-lightbox")) return;
+    closeLaptopOnTable();
+  });
+
   folderEmailsBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    window.openPortfolioOverlay?.("Selected email designs", selectedEmailSlides);
+    lastGalleryFolderBtn = folderEmailsBtn;
+    renderLaptopGallery(selectedEmailProjects, "Email design");
+    openLaptopWebView();
   });
 
   folderWebBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
+    lastGalleryFolderBtn = folderWebBtn;
+    renderLaptopGallery(selectedWebProjects, "Web page design");
     openLaptopWebView();
   });
 
   laptopWebBackBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
     closeLaptopWebView();
-    folderWebBtn?.focus({ preventScroll: true });
+    lastGalleryFolderBtn?.focus({ preventScroll: true });
   });
 
   document.addEventListener("keydown", (event) => {
@@ -393,7 +448,7 @@ if (phoneLink) {
     if (document.body.classList.contains("is-laptop-open")) {
       if (laptopBtn?.classList.contains("is-web-view")) {
         closeLaptopWebView();
-        folderWebBtn?.focus({ preventScroll: true });
+        lastGalleryFolderBtn?.focus({ preventScroll: true });
       } else {
         closeLaptopOnTable();
       }

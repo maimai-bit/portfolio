@@ -266,13 +266,23 @@ function closeBookOnTable() {
   bookReaderEl.setAttribute("aria-hidden", "true");
   deskBookBtn?.setAttribute("aria-expanded", "false");
   deskBookBtn?.focus({ preventScroll: true });
+
+  // Reset to the cover/first spread once the book has finished closing
+  currentSpread = 0;
+  window.setTimeout(() => {
+    if (!document.body.classList.contains("is-book-open")) {
+      isFlipping = false;
+      currentSpread = 0;
+      renderSpread(0);
+    }
+  }, 900);
 }
 
 // =========================================================
 // Full Vertical Project Slides inside Doodle Frame
 // =========================================================
 
-function openSlidesOverlay(ariaLabel, slides) {
+function openSlidesOverlay(ariaLabel, slides, liveUrl) {
   if (!lightboxEl || !lightboxSlidesEl || !slides?.length) return;
   clearPeekHint();
 
@@ -283,6 +293,13 @@ function openSlidesOverlay(ariaLabel, slides) {
         `<img class="doodle-slide-img" src="${slide.src}" alt="${slide.alt || ariaLabel}" loading="eager">`
     )
     .join("");
+
+  const liveEl = document.getElementById("lightbox-live");
+  if (liveEl) {
+    liveEl.hidden = !liveUrl;
+    if (liveUrl) liveEl.href = liveUrl;
+  }
+  lightboxEl.classList.toggle("has-live", Boolean(liveUrl));
 
   lightboxEl.hidden = false;
   if (lightboxScroll) lightboxScroll.scrollTop = 0;

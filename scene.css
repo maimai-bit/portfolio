@@ -387,10 +387,15 @@ body.is-contact-open .desk-stage-wrap {
 
 .laptop-zoom-scrim {
   position: absolute;
-  inset: -120%;
+  inset: 0;
   z-index: 16;
   cursor: zoom-out;
   pointer-events: none;
+}
+
+/* Clicking anywhere closes the laptop (handled in JS), so show the zoom-out cursor page-wide */
+body.is-laptop-open {
+  cursor: zoom-out;
 }
 
 body.is-laptop-open .laptop-zoom-scrim {
@@ -622,7 +627,7 @@ body.is-laptop-open .item-laptop.is-web-view .laptop-screen-web {
   width: 68%;
   display: flex;
   align-items: center;
-  padding: 0 1%;
+  padding: 0 1% 0 7%;
   margin-bottom: 2%;
 }
 
@@ -634,8 +639,8 @@ body.is-laptop-open .item-laptop.is-web-view .laptop-screen-web {
   padding: 0;
   margin: 0;
   cursor: pointer;
-  width: 58%;
-  max-width: 56px;
+  width: 26%;
+  max-width: 24px;
   outline: none;
   transition: transform 0.22s var(--spring), opacity 0.2s ease;
 }
@@ -659,48 +664,77 @@ body.is-laptop-open .item-laptop.is-web-view .laptop-screen-web {
   filter: none !important;
 }
 
+/* Pyramid: 2 cards on top, 3 on the bottom (6-column grid, each card spans 2) */
 .laptop-web-grid {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(6, 11%);
+  column-gap: 2%;
+  row-gap: 7%;
   align-content: center;
   justify-content: center;
-  gap: 5% 3%;
   padding: 1% 1% 2%;
+  container-type: inline-size;
+}
+
+.laptop-web-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+}
+
+.laptop-web-card__title {
+  display: block;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  font-size: 3.1cqw;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.laptop-web-card:focus-visible .laptop-web-frame {
+  outline: 1.2px dashed var(--ink);
+  outline-offset: 1.5px;
 }
 
 .laptop-web-frame {
   position: relative;
-  flex: 0 0 30.6%;
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 10;
-  border: 0.9px solid var(--ink);
-  border-radius: 2px;
+  border: 0;
+  border-radius: 0;
   background: var(--paper);
   padding: 0;
   margin: 0;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0.8px 1.1px 0 rgba(20, 20, 20, 0.18);
+  box-shadow: 0.5px 1px 2px rgba(20, 20, 20, 0.16);
   transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
   outline: none;
 }
 
-.laptop-web-frame:hover,
-.laptop-web-frame:focus-visible {
+.laptop-web-card:hover .laptop-web-frame,
+.laptop-web-card:focus-visible .laptop-web-frame {
   z-index: 2;
   transform: translateY(-1.2px) scale(1.06);
-  box-shadow: 1.1px 2px 0 var(--ink);
+  box-shadow: 1px 2px 3px rgba(20, 20, 20, 0.22);
 }
 
-.laptop-web-frame:active {
+.laptop-web-card:active .laptop-web-frame {
   transform: translateY(-0.4px) scale(1.02);
-}
-
-.laptop-web-frame:focus-visible {
-  outline: 1.2px dashed var(--ink);
-  outline-offset: 1.5px;
 }
 
 .laptop-web-frame img {
@@ -1539,4 +1573,66 @@ body.is-contact-open .contact-phone-wrapper {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.laptop-web-grid .laptop-web-card { grid-column: span 2; }
+.laptop-web-grid .laptop-web-card:nth-child(1) { grid-column: 1 / span 2; }
+.laptop-web-grid .laptop-web-card:nth-child(2) { grid-column: 3 / span 2; }
+.laptop-web-grid .laptop-web-card:nth-child(3) { grid-column: 1 / span 2; }
+
+/* "see live" link above the full-page screenshot overlay */
+.doodle-lightbox__live {
+  position: absolute;
+  top: calc(11.5vh - 40px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 5px 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(20, 20, 20, 0.2);
+}
+.doodle-lightbox__live[hidden] { display: none; }
+.doodle-lightbox__live:hover,
+.doodle-lightbox__live:focus-visible { text-decoration: underline; }
+.doodle-lightbox.has-live .doodle-lightbox__content {
+  max-height: 82vh;
+  margin-top: 5vh;
+}
+
+/* Behance + LinkedIn links in the About section */
+.about-reader__text .about-reader__links {
+  display: flex;
+  gap: 1.4em;
+  margin-top: 1.1em;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.about-reader__links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about-reader__links a:hover,
+.about-reader__links a:focus-visible {
+  text-decoration-style: wavy;
+}
+
+/* Zoomed-in laptop: keep it perfectly still when the cursor moves on/off it */
+body.is-laptop-open .item-laptop,
+body.is-laptop-open .item-laptop:hover,
+body.is-laptop-open .item-laptop:focus-visible,
+body.is-laptop-open .item-laptop:active {
+  transform: translate3d(0, 0, 0) !important;
+  transition: none !important;
+}
+body.is-laptop-open .item-laptop > svg,
+body.is-laptop-open .item-laptop:hover > svg,
+body.is-laptop-open .item-laptop:focus-visible > svg {
+  filter: none !important;
+  transition: none !important;
 }
