@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="scene.css?v=3">
-    <link rel="stylesheet" href="book.css?v=3">
-    <script defer src="router.js?v=3"></script>
-    <script defer src="scene.js?v=3"></script>
-    <script defer src="book.js?v=3"></script>
+    <link rel="stylesheet" href="scene.css?v=5">
+    <link rel="stylesheet" href="book.css?v=5">
+    <script defer src="router.js?v=5"></script>
+    <script defer src="scene.js?v=5"></script>
+    <script defer src="book.js?v=5"></script>
   </head>
   <body class="scene-page scene-home">
     <!-- Subtle hand-drawn ink boil SVG filter for hovered clickable items -->
@@ -1602,6 +1602,14 @@
             <div class="ref-book-flip-fx" id="ref-book-flip-fx" aria-hidden="true">
               <div class="ref-flip-leaf"></div>
             </div>
+
+            <!-- Mobile only: arrows under the bottom corners of the pages -->
+            <button type="button" class="book-arrow book-arrow--prev" id="book-arrow-prev" aria-label="Previous page">
+              <img src="icons/previous-icon.svg" alt="">
+            </button>
+            <button type="button" class="book-arrow book-arrow--next" id="book-arrow-next" aria-label="Next page">
+              <img src="icons/next-icon.svg" alt="">
+            </button>
 
             <!-- Spiral wire coils rendered ON TOP of the center spine (matching reference!) -->
             <svg

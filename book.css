@@ -499,6 +499,52 @@ body.is-book-open .ref-book-wrapper {
   box-shadow: 0 12px 32px rgba(20, 20, 20, 0.22);
 }
 
+/* Page arrows under the book (mobile only; coordinates are in the 800x540 book canvas) */
+.book-arrow {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .book-arrow {
+    display: block;
+    position: absolute;
+    top: 548px;
+    width: 92px;
+    height: 84px;
+    padding: 6px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 8;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .book-arrow img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .book-arrow--prev {
+    left: 40px;
+  }
+
+  .book-arrow--next {
+    right: 70px;
+  }
+
+  .book-arrow:active {
+    transform: scale(0.92);
+  }
+
+  /* Faded at the first/last spread; still swallows taps so it doesn't close the book */
+  .book-arrow.is-disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+}
+
 /* =========================================================
    Responsive adjustments
    ========================================================= */

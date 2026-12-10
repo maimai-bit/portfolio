@@ -385,8 +385,18 @@ if (phoneLink) {
     }
   }
 
+  // Once the zoom-in finishes, drop the laptop's GPU layers so the browser repaints it
+  // sharply at the zoomed size (mobile Safari otherwise just upscales a small bitmap)
+  let laptopSettleTimer = null;
+
   function openLaptopOnTable() {
     if (!laptopBtn) return;
+    window.clearTimeout(laptopSettleTimer);
+    laptopSettleTimer = window.setTimeout(() => {
+      if (document.body.classList.contains("is-laptop-open")) {
+        document.body.classList.add("is-laptop-settled");
+      }
+    }, prefersReducedMotion ? 0 : 900);
     clearPhoneTimers();
     phoneLink.classList.remove("is-buzzing", "has-message");
     closeLaptopWebView();
@@ -398,6 +408,8 @@ if (phoneLink) {
   function closeLaptopOnTable() {
     if (!laptopBtn || !document.body.classList.contains("is-laptop-open")) return;
     closeLaptopWebView();
+    window.clearTimeout(laptopSettleTimer);
+    document.body.classList.remove("is-laptop-settled");
     document.body.classList.remove("is-laptop-open");
     laptopBtn.setAttribute("aria-expanded", "false");
     laptopFoldersEl?.setAttribute("aria-hidden", "true");

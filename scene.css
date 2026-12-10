@@ -1570,6 +1570,18 @@ body.is-contact-open .contact-phone-wrapper {
    ========================================================= */
 
 @media (hover: none) {
+  /* Labels are always shown on touch screens, so let them be tapped too
+     (taps bubble up to the item they belong to) */
+  .item-tag {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  body.is-laptop-open .item-tag,
+  body.is-about-zooming .item-tag {
+    pointer-events: none;
+  }
+
   .item-tag {
     opacity: 1;
     font-size: 0.62rem;
@@ -1717,6 +1729,17 @@ body.is-contact-open .contact-phone-wrapper {
     transform-origin: 50% 70%;
   }
 
+  /* Laptop gallery: bigger thumbnails and titles so they're readable on a phone */
+  .laptop-web-grid {
+    grid-template-columns: repeat(6, 12.5%);
+    column-gap: 2%;
+    row-gap: 4%;
+  }
+
+  .laptop-web-card__title {
+    font-size: 3.4cqw;
+  }
+
   /* Laptop view: zoom in further so the screen fills the phone width */
   body.is-laptop-open .desk-stage {
     transform: scale(2.75);
@@ -1729,6 +1752,8 @@ body.is-contact-open .contact-phone-wrapper {
 
   .desk-stage-wrap {
     padding-top: 64px;
+    /* The menu hangs below the stage box; reserve its space so the page centres vertically */
+    padding-bottom: 56px;
   }
 
   /* The PORTFOLIO wall sign moves out of the scene to sit under the name */
@@ -1868,6 +1893,29 @@ body.is-laptop-open .item-laptop:active {
   transform: translate3d(0, 0, 0) !important;
   transition: none !important;
 }
+/* After the zoom-in settles: no compositing layers on or around the laptop,
+   so it is re-rendered crisp at the zoomed scale instead of an upscaled bitmap */
+body.is-laptop-settled .desk-stage {
+  transition: none;
+}
+
+body.is-laptop-settled .desk-item {
+  will-change: auto;
+}
+
+body.is-laptop-settled .item-laptop,
+body.is-laptop-settled .item-laptop:hover,
+body.is-laptop-settled .item-laptop:focus-visible,
+body.is-laptop-settled .item-laptop:active {
+  will-change: auto;
+  transform: none !important;
+}
+
+body.is-laptop-settled .laptop-screen-web,
+body.is-laptop-settled .item-laptop.is-web-view .laptop-screen-web {
+  will-change: auto;
+}
+
 body.is-laptop-open .item-laptop > svg,
 body.is-laptop-open .item-laptop:hover > svg,
 body.is-laptop-open .item-laptop:focus-visible > svg {

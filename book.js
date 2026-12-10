@@ -71,6 +71,8 @@ const pageRightSlot = document.getElementById("page-right-slot");
 const pageHitPrev = document.getElementById("book-page-hit-prev");
 const pageHitNext = document.getElementById("book-page-hit-next");
 const flipFxEl = document.getElementById("ref-book-flip-fx");
+const bookArrowPrev = document.getElementById("book-arrow-prev");
+const bookArrowNext = document.getElementById("book-arrow-next");
 
 // Vertical Full-Slides Overlay DOM
 const lightboxEl = document.getElementById("doodle-lightbox");
@@ -164,6 +166,8 @@ function renderSpread(spreadIndex) {
 
   pageHitPrev?.classList.toggle("is-disabled", atStart);
   pageHitNext?.classList.toggle("is-disabled", atEnd);
+  bookArrowPrev?.classList.toggle("is-disabled", atStart);
+  bookArrowNext?.classList.toggle("is-disabled", atEnd);
 
   if (refBookCanvas) {
     const pos = atStart ? "start" : atEnd ? "end" : "mid";
@@ -362,6 +366,16 @@ pageHitPrev?.addEventListener("click", (event) => {
 pageHitNext?.addEventListener("click", (event) => {
   // A disabled page (no more spreads that way) counts as a click-out
   if (pageHitNext.classList.contains("is-disabled")) return;
+  event.stopPropagation();
+  flipToSpread(currentSpread + 1);
+});
+
+bookArrowPrev?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  flipToSpread(currentSpread - 1);
+});
+
+bookArrowNext?.addEventListener("click", (event) => {
   event.stopPropagation();
   flipToSpread(currentSpread + 1);
 });
