@@ -194,15 +194,15 @@ if (phoneLink) {
 
   phoneLink.addEventListener("click", (event) => {
     event.preventDefault();
-    openContactOnTable();
+    window.PortfolioRouter.go("contact");
   });
 
   footerContactLink?.addEventListener("click", (event) => {
     event.preventDefault();
-    openContactOnTable();
+    window.PortfolioRouter.go("contact");
   });
 
-  contactScrimEl?.addEventListener("click", closeContactOnTable);
+  contactScrimEl?.addEventListener("click", () => window.PortfolioRouter.go(""));
 
   contactEmailBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -221,15 +221,21 @@ if (phoneLink) {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && document.body.classList.contains("is-contact-open")) {
+      window.PortfolioRouter.go("");
+    }
+  });
+
+  // Route: #contact (legacy ?contact=1)
+  window.PortfolioRouter.register("contact", (segs) => {
+    if (segs) {
+      if (!document.body.classList.contains("is-contact-open")) openContactOnTable();
+    } else {
       closeContactOnTable();
     }
   });
 
-  // Optional deep link (?contact=1 or #contact)
   const contactParams = new URLSearchParams(window.location.search);
-  if (contactParams.get("contact") === "1" || window.location.hash === "#contact") {
-    openContactOnTable();
-  }
+  if (contactParams.get("contact") === "1") window.PortfolioRouter.replace("contact");
 
   // =========================================================
   // 2c. Zoom-In Laptop View with Two Bouncy Folders (Emails & Web Pages)
@@ -251,6 +257,7 @@ if (phoneLink) {
   const selectedWebProjects = [
     {
       title: "Conçu pour se démarquer",
+      slug: "concu",
       thumb: "web/thumbs/concu.jpg",
       full: "web/full/concu.jpg",
       live: "https://francouebourdin.com/Concu-pour-se-demarquer",
@@ -258,6 +265,7 @@ if (phoneLink) {
     },
     {
       title: "Gavin Manners",
+      slug: "gavin-manners",
       thumb: "web/thumbs/gavinmanners.jpg",
       full: "web/full/gavinmanners.jpg",
       live: "https://www.gavinmannerscourses.com/course",
@@ -265,6 +273,7 @@ if (phoneLink) {
     },
     {
       title: "Wings & Wonder",
+      slug: "wings-and-wonder",
       thumb: "web/thumbs/wingswonder.jpg",
       full: "web/full/wingswonder.jpg",
       live: "https://amie-howard.mykajabi.com/wings-and-wonder",
@@ -272,6 +281,7 @@ if (phoneLink) {
     },
     {
       title: "Milica Mastelica",
+      slug: "milica-mastelica",
       thumb: "web/thumbs/milica.jpg",
       full: "web/full/milica.jpg",
       live: "https://milicamastelica.com/backgroundpainting",
@@ -279,6 +289,7 @@ if (phoneLink) {
     },
     {
       title: "Dutch A1 Course / Taalweg",
+      slug: "taalweg",
       thumb: "web/thumbs/taalweg.jpg",
       full: "web/full/taalweg.jpg",
       live: "https://www.taalwegcursussen.com/course-a1",
@@ -289,23 +300,32 @@ if (phoneLink) {
   const selectedEmailProjects = [
     {
       title: "Gavin Manners 1",
+      slug: "gavin-manners-1",
       thumb: "web/thumbs/gavin-email-1.jpg",
       full: "web/full/gavin-email-1.jpg",
       alt: "Gavin Manners — FAQ email design",
     },
     {
       title: "Gavin Manners 2",
+      slug: "gavin-manners-2",
       thumb: "web/thumbs/gavin-email-2.jpg",
       full: "web/full/gavin-email-2.jpg",
       alt: "Gavin Manners — email design",
     },
     {
       title: "Tpiola",
+      slug: "tpiola",
       thumb: "web/thumbs/tpiola-email.jpg",
       full: "web/full/tpiola-email.jpg",
       alt: "Tpiola — community email design",
     },
   ];
+
+  const laptopGalleries = {
+    pages: { list: selectedWebProjects, label: "Web page design", folderBtn: folderWebBtn },
+    emails: { list: selectedEmailProjects, label: "Email design", folderBtn: folderEmailsBtn },
+  };
+  let currentGalleryKey = "pages";
 
   let currentGalleryList = selectedWebProjects;
   let currentGalleryLabel = "Web page design";
@@ -345,9 +365,7 @@ if (phoneLink) {
       event.stopPropagation();
       const proj = currentGalleryList[Number(frameBtn.dataset.webIndex)];
       if (!proj) return;
-      window.openPortfolioOverlay?.(`${proj.title} — ${currentGalleryLabel}`, [
-        { src: proj.full, alt: proj.alt },
-      ], proj.live);
+      window.PortfolioRouter.go(`web/${currentGalleryKey}/${proj.slug}`);
     });
   }
 
@@ -395,49 +413,45 @@ if (phoneLink) {
   laptopBtn?.addEventListener("click", (event) => {
     if (document.body.classList.contains("is-laptop-open")) return;
     event.preventDefault();
-    openLaptopOnTable();
+    window.PortfolioRouter.go("web");
   });
 
   laptopBtn?.addEventListener("keydown", (event) => {
     if (document.body.classList.contains("is-laptop-open")) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      openLaptopOnTable();
+      window.PortfolioRouter.go("web");
     }
   });
 
   footerWebLink?.addEventListener("click", (event) => {
     event.preventDefault();
-    openLaptopOnTable();
+    window.PortfolioRouter.go("web");
   });
 
-  laptopScrim?.addEventListener("click", closeLaptopOnTable);
+  laptopScrim?.addEventListener("click", () => window.PortfolioRouter.go(""));
 
   // Clicking anywhere outside the laptop (and outside the full-view overlay) zooms back out
   document.addEventListener("click", (event) => {
     if (!document.body.classList.contains("is-laptop-open")) return;
     if (laptopJustOpened) return;
     if (event.target.closest("#item-laptop, #doodle-lightbox")) return;
-    closeLaptopOnTable();
+    window.PortfolioRouter.go("");
   });
 
   folderEmailsBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    lastGalleryFolderBtn = folderEmailsBtn;
-    renderLaptopGallery(selectedEmailProjects, "Email design");
-    openLaptopWebView();
+    window.PortfolioRouter.go("web/emails");
   });
 
   folderWebBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    lastGalleryFolderBtn = folderWebBtn;
-    renderLaptopGallery(selectedWebProjects, "Web page design");
-    openLaptopWebView();
+    window.PortfolioRouter.go("web/pages");
   });
 
   laptopWebBackBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    closeLaptopWebView();
+    window.PortfolioRouter.go("web");
     lastGalleryFolderBtn?.focus({ preventScroll: true });
   });
 
@@ -447,17 +461,55 @@ if (phoneLink) {
     if (lightbox && !lightbox.hidden) return;
     if (document.body.classList.contains("is-laptop-open")) {
       if (laptopBtn?.classList.contains("is-web-view")) {
-        closeLaptopWebView();
+        window.PortfolioRouter.go("web");
         lastGalleryFolderBtn?.focus({ preventScroll: true });
       } else {
-        closeLaptopOnTable();
+        window.PortfolioRouter.go("");
       }
     }
   });
 
-  if (contactParams.get("web") === "1" || window.location.hash === "#web") {
-    openLaptopOnTable();
-  }
+  // Routes: #web, #web/pages[/<slug>], #web/emails[/<slug>] (legacy ?web=1)
+  window.PortfolioRouter.register("web", (segs) => {
+    if (!segs) {
+      window.closePortfolioOverlay?.();
+      closeLaptopOnTable();
+      return;
+    }
+
+    if (!document.body.classList.contains("is-laptop-open")) openLaptopOnTable();
+
+    const gallery = laptopGalleries[segs[0]];
+    if (!gallery) {
+      if (segs.length) window.PortfolioRouter.replace("web");
+      window.closePortfolioOverlay?.();
+      closeLaptopWebView();
+      return;
+    }
+
+    if (currentGalleryKey !== segs[0] || !laptopBtn?.classList.contains("is-web-view")) {
+      currentGalleryKey = segs[0];
+      lastGalleryFolderBtn = gallery.folderBtn;
+      renderLaptopGallery(gallery.list, gallery.label);
+      openLaptopWebView();
+    }
+
+    const proj = segs[1] ? gallery.list.find((p) => p.slug === segs[1]) : null;
+    if (segs[1] && !proj) window.PortfolioRouter.replace(`web/${segs[0]}`);
+
+    if (proj) {
+      window.openPortfolioOverlay?.(
+        `${proj.title} — ${gallery.label}`,
+        [{ src: proj.full, alt: proj.alt }],
+        proj.live,
+        `web/${segs[0]}/${proj.slug}`
+      );
+    } else {
+      window.closePortfolioOverlay?.();
+    }
+  });
+
+  if (contactParams.get("web") === "1") window.PortfolioRouter.replace("web");
 }
 
 // 2d. Photo Booth Strip -> camera zooms into the strip, then "About me" text appears
@@ -473,6 +525,7 @@ if (phoneLink) {
   const ZOOM_MS = prefersReducedMotion ? 0 : 840;
   const FADE_MS = prefersReducedMotion ? 0 : 320;
   let state = "closed"; // closed | opening | open | closing
+  let wanted = "closed"; // target state from the URL; applied once an animation finishes
   let timer = null;
 
   function zoomStageOntoStrip() {
@@ -512,6 +565,7 @@ if (phoneLink) {
       aboutReader.setAttribute("aria-hidden", "false");
       aboutReader.focus({ preventScroll: true });
       state = "open";
+      if (wanted === "closed") closeAbout();
     }, ZOOM_MS);
   }
 
@@ -530,26 +584,39 @@ if (phoneLink) {
         stripBtn.setAttribute("aria-expanded", "false");
         stripBtn.focus({ preventScroll: true });
         state = "closed";
+        if (wanted === "open") openAbout();
       }, ZOOM_MS);
     }, FADE_MS);
   }
 
-  stripBtn.addEventListener("click", openAbout);
-  footerAboutLink?.addEventListener("click", openAbout);
+  function goAbout(event) {
+    event.preventDefault();
+    window.PortfolioRouter.go("about");
+  }
+
+  stripBtn.addEventListener("click", goAbout);
+  footerAboutLink?.addEventListener("click", goAbout);
 
   // Click anywhere outside the text (the dotted paper or the big strip) to zoom back out
   aboutReader.addEventListener("click", (event) => {
     if (event.target.closest(".about-reader__text")) return;
-    closeAbout();
+    window.PortfolioRouter.go("");
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && state === "open") closeAbout();
+    if (event.key === "Escape" && state === "open") window.PortfolioRouter.go("");
   });
 
-  if (window.location.hash === "#about") {
-    window.setTimeout(openAbout, 300);
-  }
+  // Route: #about
+  window.PortfolioRouter.register("about", (segs, initial) => {
+    wanted = segs ? "open" : "closed";
+    if (wanted === "open") {
+      // Give the desk a moment to lay out before measuring the zoom on first load
+      window.setTimeout(() => wanted === "open" && openAbout(), initial ? 300 : 0);
+    } else {
+      closeAbout();
+    }
+  });
 })();
 
 // 3. Subtle hand-drawn scribble boil for hovered items

@@ -148,7 +148,7 @@ function renderProjectSlot(slotEl, projectIndex, side) {
   const frameBtn = slotEl.querySelector(".book-project-card__frame");
   frameBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
-    openProjectLightbox(projectIndex);
+    window.PortfolioRouter.go(`graphic/${proj.id}`);
   });
 }
 
@@ -259,7 +259,7 @@ function openBookOnTable() {
 }
 
 function closeBookOnTable() {
-  if (!bookReaderEl) return;
+  if (!bookReaderEl || !document.body.classList.contains("is-book-open")) return;
   clearPeekHint();
   closeProjectLightbox();
   document.body.classList.remove("is-book-open");
@@ -282,8 +282,13 @@ function closeBookOnTable() {
 // Full Vertical Project Slides inside Doodle Frame
 // =========================================================
 
-function openSlidesOverlay(ariaLabel, slides, liveUrl) {
+let lightboxKey = null;
+
+// `key` identifies what is shown so re-applying the same route doesn't re-render
+function openSlidesOverlay(ariaLabel, slides, liveUrl, key = ariaLabel) {
   if (!lightboxEl || !lightboxSlidesEl || !slides?.length) return;
+  if (!lightboxEl.hidden && lightboxKey === key) return;
+  lightboxKey = key;
   clearPeekHint();
 
   lightboxEl.setAttribute("aria-label", ariaLabel);
@@ -314,7 +319,9 @@ function openProjectLightbox(projectIndex) {
     proj.slides.map((slide) => ({
       src: slide.src,
       alt: `${proj.title} — ${slide.caption}`,
-    }))
+    })),
+    undefined,
+    `graphic/${proj.id}`
   );
 }
 
@@ -323,16 +330,26 @@ window.openPortfolioOverlay = openSlidesOverlay;
 function closeProjectLightbox() {
   if (!lightboxEl || lightboxEl.hidden) return;
   lightboxEl.hidden = true;
+  lightboxKey = null;
+}
+
+window.closePortfolioOverlay = closeProjectLightbox;
+
+// Closing the overlay goes one level up: #graphic/rollna -> #graphic, #web/pages/x -> #web/pages
+function leaveProjectLightbox() {
+  if (!lightboxEl || lightboxEl.hidden) return;
+  if (window.PortfolioRouter.segments().length > 1) window.PortfolioRouter.up();
+  else closeProjectLightbox();
 }
 
 // Wire desk open & click-anywhere-outside close
-deskBookBtn?.addEventListener("click", openBookOnTable);
+deskBookBtn?.addEventListener("click", () => window.PortfolioRouter.go("graphic"));
 footerGraphicLink?.addEventListener("click", (event) => {
   event.preventDefault();
-  openBookOnTable();
+  window.PortfolioRouter.go("graphic");
 });
 
-bookScrimEl?.addEventListener("click", closeBookOnTable);
+bookScrimEl?.addEventListener("click", () => window.PortfolioRouter.go(""));
 
 // Click directly on left/right book pages to flip backward / forward
 pageHitPrev?.addEventListener("click", (event) => {
@@ -360,16 +377,16 @@ pageHitNext?.addEventListener("keydown", (event) => {
 });
 
 // Close overlay by clicking anywhere outside or pressing Escape
-lightboxBackdrop?.addEventListener("click", closeProjectLightbox);
+lightboxBackdrop?.addEventListener("click", leaveProjectLightbox);
 
 document.addEventListener("keydown", (event) => {
   if (lightboxEl && !lightboxEl.hidden) {
-    if (event.key === "Escape") closeProjectLightbox();
+    if (event.key === "Escape") leaveProjectLightbox();
     return;
   }
 
   if (document.body.classList.contains("is-book-open")) {
-    if (event.key === "Escape") closeBookOnTable();
+    if (event.key === "Escape") window.PortfolioRouter.go("");
     if (event.key === "ArrowLeft") flipToSpread(currentSpread - 1);
     if (event.key === "ArrowRight") flipToSpread(currentSpread + 1);
   }
@@ -378,16 +395,39 @@ document.addEventListener("keydown", (event) => {
 // Initialize
 renderSpread(0);
 
-// Optional deep links (?book=1, ?project=0, or #graphic)
-const params = new URLSearchParams(window.location.search);
-if (params.get("book") === "1" || window.location.hash === "#graphic") {
-  openBookOnTable();
-}
-if (params.get("project") !== null) {
-  const idx = Number(params.get("project"));
-  if (!Number.isNaN(idx) && idx >= 0 && idx < graphicProjects.length) {
-    currentSpread = Math.floor(idx / 2);
-    openBookOnTable();
-    openProjectLightbox(idx);
+// Routes: #graphic and #graphic/<project id>
+window.PortfolioRouter.register("graphic", (segs) => {
+  if (!segs) {
+    closeBookOnTable();
+    return;
   }
+
+  const slug = segs[0];
+  const idx = slug ? graphicProjects.findIndex((p) => p.id === slug) : -1;
+  if (slug && idx < 0) window.PortfolioRouter.replace("graphic");
+
+  if (idx >= 0 && !document.body.classList.contains("is-book-open")) {
+    currentSpread = Math.floor(idx / 2);
+  }
+  if (!document.body.classList.contains("is-book-open")) openBookOnTable();
+
+  if (idx >= 0) {
+    if (Math.floor(idx / 2) !== currentSpread && !isFlipping) {
+      currentSpread = Math.floor(idx / 2);
+      renderSpread(currentSpread);
+    }
+    openProjectLightbox(idx);
+  } else {
+    closeProjectLightbox();
+    schedulePeekHint();
+  }
+});
+
+// Legacy deep links (?book=1, ?project=0)
+const params = new URLSearchParams(window.location.search);
+if (params.get("project") !== null) {
+  const proj = graphicProjects[Number(params.get("project"))];
+  window.PortfolioRouter.replace(proj ? `graphic/${proj.id}` : "graphic");
+} else if (params.get("book") === "1") {
+  window.PortfolioRouter.replace("graphic");
 }
