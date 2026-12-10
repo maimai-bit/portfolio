@@ -59,6 +59,21 @@ body.scene-home .scene-header {
   padding: 14px 20px 0;
 }
 
+.scene-header-sign {
+  display: none;
+  padding: 3px 10px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 3px 2px 4px 2px / 2px 4px 2px 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Courier New", monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  line-height: 1.2;
+  transform: rotate(-0.6deg);
+}
+
 .scene-logo {
   display: inline-block;
   transition: transform 0.45s var(--spring);
@@ -1379,6 +1394,17 @@ body.is-contact-open .contact-phone-wrapper {
   opacity: 0;
 }
 
+/* Line break inside the message is only used on touch screens */
+.phone-message-break {
+  display: none;
+}
+
+@media (hover: none) {
+  .phone-message-break {
+    display: inline;
+  }
+}
+
 /* =========================================================
    Cat idle breathing + Zzz + purr feedback
    ========================================================= */
@@ -1549,19 +1575,192 @@ body.is-contact-open .contact-phone-wrapper {
     font-size: 0.62rem;
     padding: 3px 8px;
   }
+
+  /* Touch: the "contact" tag sits right of the phone (clear of the cat) and turns into
+     the "let's work together?" message while the phone rings */
+  .item-phone .item-tag,
+  .phone-message-bubble {
+    left: calc(100% + 2px);
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    transform-origin: left center;
+  }
+
+  .item-phone .item-tag {
+    left: calc(100% - 4px);
+    top: 60%;
+  }
+
+  /* Two lines: "let's work / together?"; tucks slightly over the phone to stay on screen */
+  .phone-message-bubble {
+    left: calc(100% - 12px);
+    top: 34%;
+    width: max-content;
+    text-align: center;
+    line-height: 1.25;
+    padding: 4px 6px;
+  }
+
+  .item-phone .item-tag,
+  .item-phone:hover .item-tag,
+  .item-phone:focus-visible .item-tag {
+    transform: rotate(-1.5deg) scale(1);
+  }
+
+  .item-phone.has-message .item-tag {
+    opacity: 0;
+    transform: rotate(-1.5deg) scale(0.7);
+  }
+
+  .phone-message-bubble {
+    transform: rotate(-1.5deg) scale(0.7);
+    z-index: 31;
+  }
+
+  .item-phone.has-message .phone-message-bubble,
+  .item-phone.has-message:hover .phone-message-bubble,
+  .item-phone.has-message:focus-visible .phone-message-bubble {
+    opacity: 1;
+    transform: rotate(-1.5deg) scale(1);
+  }
+
+  /* Touch: no "selected" outline / lift / scribble left behind after tapping an item */
+  .desk-item:focus,
+  .desk-item:focus-visible {
+    outline: none;
+  }
+
+  .desk-item:hover,
+  .desk-item:focus-visible {
+    z-index: auto;
+    transform: rotate(var(--rest-rot, 0deg));
+  }
+
+  .desk-item:hover svg,
+  .desk-item:focus-visible svg {
+    filter: drop-shadow(0 4px 0 rgba(20, 20, 20, 0.04));
+  }
 }
 
 @media (max-width: 640px) {
+  /* Bigger scene: the stage is wider than the screen and its empty side margins are cropped */
+  .desk-stage-wrap {
+    padding-left: 0;
+    padding-right: 0;
+    overflow-x: clip;
+  }
+
   .desk-stage {
-    width: 100%;
+    width: 140vw;
+    margin: 0 -20vw;
     max-height: none;
+  }
+
+  .backdrop-trash {
+    display: none;
+  }
+
+  /* About: plain white page with only the photo strip and the text */
+  body.is-about-zooming {
+    background-color: #fff;
+    background-image: none;
+  }
+
+  body.is-about-zooming .desk-stage > :not(#item-photobooth) {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  /* Swap the fixed, zoomed desk strip for the in-page copy so it scrolls with the text */
+  body.is-about-open .about-reader__strip:has(svg) {
+    visibility: visible;
+  }
+
+  /* Only hide the desk strip once the in-page copy exists (never leave no strip at all) */
+  body.is-about-open:has(.about-reader__strip svg) .desk-stage #item-photobooth {
+    opacity: 0;
+  }
+
+  .about-reader__strip > svg {
+    display: block;
+    width: 100%;
+    height: auto; /* % heights inside aspect-ratio boxes collapse to 0 in some Safari versions */
+    overflow: visible;
+  }
+
+  .about-reader .about-reader__inner {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .about-reader .about-reader__text {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    background: #fff;
+  }
+
+  .about-reader .about-reader__text .about-reader__links {
+    flex-wrap: wrap;
+    gap: 0.6em 1.4em;
+  }
+
+  .about-reader__links a {
+    white-space: nowrap;
+  }
+
+  /* Bigger "view selected …" folder labels */
+  .laptop-folder__label-svg {
+    transform: translateY(-2.5px) scale(1.3);
+    transform-origin: 50% 70%;
+  }
+
+  /* Laptop view: zoom in further so the screen fills the phone width */
+  body.is-laptop-open .desk-stage {
+    transform: scale(2.75);
+  }
+
+  /* Bigger name logo with more room above the scene */
+  .scene-logo img {
+    width: min(78vw, 330px);
+  }
+
+  .desk-stage-wrap {
+    padding-top: 64px;
+  }
+
+  /* The PORTFOLIO wall sign moves out of the scene to sit under the name */
+  .wall-sign {
+    display: none;
+  }
+
+  .scene-header {
+    gap: 14px;
+  }
+
+  .scene-header-sign {
+    display: inline-block;
   }
 
   .desk-under-menu {
     top: 96%;
-    gap: 8px;
-    font-size: 0.72rem;
+    gap: 6px 12px;
+    font-size: 0.95rem;
+    line-height: 1.25;
     padding: 4px 10px;
+    flex-wrap: wrap;
+    left: 0;
+    right: 0;
+    transform: none;
+  }
+
+  /* Break onto a second line after "web & email": the dot after it becomes a full-width line break */
+  .desk-under-menu > span:nth-of-type(2) {
+    flex-basis: 100%;
+    height: 0;
+    overflow: hidden;
   }
 }
 
@@ -1602,6 +1801,45 @@ body.is-contact-open .contact-phone-wrapper {
 .doodle-lightbox.has-live .doodle-lightbox__content {
   max-height: 82vh;
   margin-top: 5vh;
+}
+
+/* "back" button in the slides overlay (mobile only) */
+.doodle-lightbox__back {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .doodle-lightbox__back {
+    display: block;
+    position: absolute;
+    top: calc(11.5vh - 40px);
+    left: 6vw;
+    z-index: 3;
+    border: 0;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    padding: 5px 14px;
+    box-shadow: 0 4px 14px rgba(20, 20, 20, 0.2);
+  }
+
+  /* Narrower, shorter slides column so there's room around it to tap out */
+  .doodle-lightbox .doodle-lightbox__content,
+  .doodle-lightbox.has-live .doodle-lightbox__content {
+    width: 80vw;
+    max-height: 76vh;
+    margin-top: 8vh;
+  }
+
+  /* Keep "see live" from colliding with the back button */
+  .doodle-lightbox__live {
+    left: auto;
+    right: 6vw;
+    transform: none;
+  }
 }
 
 /* Behance + LinkedIn links in the About section */

@@ -385,14 +385,8 @@ if (phoneLink) {
     }
   }
 
-  let laptopJustOpened = false;
-
   function openLaptopOnTable() {
     if (!laptopBtn) return;
-    laptopJustOpened = true;
-    window.setTimeout(() => {
-      laptopJustOpened = false;
-    }, 0);
     clearPhoneTimers();
     phoneLink.classList.remove("is-buzzing", "has-message");
     closeLaptopWebView();
@@ -430,14 +424,6 @@ if (phoneLink) {
   });
 
   laptopScrim?.addEventListener("click", () => window.PortfolioRouter.go(""));
-
-  // Clicking anywhere outside the laptop (and outside the full-view overlay) zooms back out
-  document.addEventListener("click", (event) => {
-    if (!document.body.classList.contains("is-laptop-open")) return;
-    if (laptopJustOpened) return;
-    if (event.target.closest("#item-laptop, #doodle-lightbox")) return;
-    window.PortfolioRouter.go("");
-  });
 
   folderEmailsBtn?.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -522,6 +508,11 @@ if (phoneLink) {
   const footerAboutLink = document.getElementById("footer-about-link");
   if (!stripBtn || !deskStage || !aboutReader || !aboutStrip) return;
 
+  // A copy of the strip inside the about page, so on mobile it scrolls with the text
+  // (the zoomed desk strip itself is fixed behind the overlay)
+  const stripSvg = stripBtn.querySelector("svg");
+  if (stripSvg) aboutStrip.appendChild(stripSvg.cloneNode(true));
+
   const ZOOM_MS = prefersReducedMotion ? 0 : 840;
   const FADE_MS = prefersReducedMotion ? 0 : 320;
   let state = "closed"; // closed | opening | open | closing
@@ -596,12 +587,6 @@ if (phoneLink) {
 
   stripBtn.addEventListener("click", goAbout);
   footerAboutLink?.addEventListener("click", goAbout);
-
-  // Click anywhere outside the text (the dotted paper or the big strip) to zoom back out
-  aboutReader.addEventListener("click", (event) => {
-    if (event.target.closest(".about-reader__text")) return;
-    window.PortfolioRouter.go("");
-  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && state === "open") window.PortfolioRouter.go("");

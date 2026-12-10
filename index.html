@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="scene.css">
-    <link rel="stylesheet" href="book.css">
-    <script defer src="router.js"></script>
-    <script defer src="scene.js"></script>
-    <script defer src="book.js"></script>
+    <link rel="stylesheet" href="scene.css?v=3">
+    <link rel="stylesheet" href="book.css?v=3">
+    <script defer src="router.js?v=3"></script>
+    <script defer src="scene.js?v=3"></script>
+    <script defer src="book.js?v=3"></script>
   </head>
   <body class="scene-page scene-home">
     <!-- Subtle hand-drawn ink boil SVG filter for hovered clickable items -->
@@ -42,6 +42,8 @@
       <a class="scene-logo" href="index.html" aria-label="Maikelly Cardoso — home">
         <img src="images/Maikelly-Cardoso.svg" alt="Maikelly Cardoso">
       </a>
+      <!-- Mobile only: the wall sign moves up here, under the name -->
+      <span class="scene-header-sign" aria-hidden="true">PORTFOLIO</span>
     </header>
 
     <main class="desk-stage-wrap">
@@ -57,7 +59,7 @@
           aria-hidden="true"
         >
           <!-- ================= WALL SIGN: PORTFOLIO ================= -->
-          <g>
+          <g class="wall-sign">
             <path
               d="M 380 179 C 418 176, 464 176, 502 178 L 500 205 C 462 207, 418 208, 381 205 Z"
               fill="#ffffff"
@@ -135,7 +137,7 @@
           />
 
           <!-- ================= FLOOR TRASH BIN (left of desk, overflowing with crumpled paper!) ================= -->
-          <g transform="translate(-16, 0)" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
+          <g class="backdrop-trash" transform="translate(-16, 0)" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
             <!-- Subtle floor contact shadows -->
             <ellipse cx="143" cy="647" rx="34" ry="5.5" fill="#141414" opacity="0.08" stroke="none" />
             <ellipse cx="95" cy="647" rx="11" ry="2.6" fill="#141414" opacity="0.08" stroke="none" />
@@ -1024,7 +1026,7 @@
         >
           <span class="item-tag">contact</span>
           <span class="phone-message-bubble" id="phone-message-bubble" aria-live="polite">
-            let’s work together?
+            let’s work<br class="phone-message-break"> together?
           </span>
           <svg viewBox="0 0 240 250" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Ground contact shadow directly underneath the flat seated keypad base -->
@@ -1141,11 +1143,11 @@
              UNDER-DESK MENU (positioned right between the desk legs like "MENU HERE")
              ===================================================== -->
         <nav class="desk-under-menu" aria-label="Portfolio menu">
-          <a href="#graphic" id="footer-graphic-link">graphic</a>
+          <a href="#graphic" id="footer-graphic-link">graphics</a>
           <span aria-hidden="true">·</span>
           <a href="#web" id="footer-web-link">web &amp; email</a>
           <span aria-hidden="true">·</span>
-          <a href="#about" id="footer-about-link">about</a>
+          <a href="#about" id="footer-about-link">about me</a>
           <span aria-hidden="true">·</span>
           <a href="#contact" id="footer-contact-link">contact</a>
           <span aria-hidden="true">·</span>
@@ -1163,7 +1165,7 @@
       aria-labelledby="about-reader-title"
       aria-hidden="true"
       tabindex="-1"
-      title="Click outside the text to return to desk"
+      title="Click anywhere to return to desk"
     >
       <div class="about-reader__inner" id="about-reader-inner">
         <!-- Invisible placeholder: marks where the zoomed desk strip lands (the real strip shows through) -->
@@ -2066,6 +2068,7 @@
       hidden
     >
       <div class="doodle-lightbox__backdrop" id="lightbox-backdrop"></div>
+      <button type="button" class="doodle-lightbox__back" id="lightbox-back" aria-label="Back to projects">← back</button>
       <a class="doodle-lightbox__live" id="lightbox-live" href="#" target="_blank" rel="noopener noreferrer" hidden>see live ↗</a>
 
       <div class="doodle-lightbox__content" id="lightbox-scroll">

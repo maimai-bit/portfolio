@@ -353,11 +353,15 @@ bookScrimEl?.addEventListener("click", () => window.PortfolioRouter.go(""));
 
 // Click directly on left/right book pages to flip backward / forward
 pageHitPrev?.addEventListener("click", (event) => {
+  // A disabled page (no more spreads that way) counts as a click-out
+  if (pageHitPrev.classList.contains("is-disabled")) return;
   event.stopPropagation();
   flipToSpread(currentSpread - 1);
 });
 
 pageHitNext?.addEventListener("click", (event) => {
+  // A disabled page (no more spreads that way) counts as a click-out
+  if (pageHitNext.classList.contains("is-disabled")) return;
   event.stopPropagation();
   flipToSpread(currentSpread + 1);
 });
@@ -378,6 +382,7 @@ pageHitNext?.addEventListener("keydown", (event) => {
 
 // Close overlay by clicking anywhere outside or pressing Escape
 lightboxBackdrop?.addEventListener("click", leaveProjectLightbox);
+document.getElementById("lightbox-back")?.addEventListener("click", leaveProjectLightbox);
 
 document.addEventListener("keydown", (event) => {
   if (lightboxEl && !lightboxEl.hidden) {

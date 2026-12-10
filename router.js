@@ -60,6 +60,30 @@
   };
 
   window.addEventListener("popstate", () => apply());
+
+  // Click-out: while a section is open, a click on anything that isn't a control
+  // (link, button, page flip, phone key, project overlay) returns to the desk.
+  const KEEP_OPEN = [
+    "a[href]",
+    "button",
+    "input, textarea, select, label",
+    // the laptop body and disabled book pages count as "outside"
+    '[role="button"]:not(#item-laptop):not(.is-disabled)',
+    ".contact-softkey-hit",
+    "#doodle-lightbox", // the overlay closes itself (one level up)
+  ].join(",");
+
+  let routeAtPress = "";
+  // Capture phase runs before any handler can navigate, so clicks that *open*
+  // a section aren't mistaken for click-outs
+  document.addEventListener("click", () => { routeAtPress = segments().join("/"); }, true);
+  document.addEventListener("click", (event) => {
+    const route = segments().join("/");
+    if (!route || route !== routeAtPress) return;
+    if (event.target.closest?.(KEEP_OPEN)) return;
+    if (String(window.getSelection?.() || "").trim()) return; // user is selecting text
+    Router.go("");
+  });
   // Scripts are deferred, so all sections are registered by DOMContentLoaded
   document.addEventListener("DOMContentLoaded", () => Router.start());
 
