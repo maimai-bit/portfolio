@@ -1837,9 +1837,10 @@ body.is-contact-open .contact-phone-wrapper {
   .doodle-lightbox__back {
     display: block;
     position: absolute;
-    top: calc(11.5vh - 40px);
-    left: 6vw;
+    top: var(--lb-nav-top);
+    left: 10vw;
     z-index: 3;
+    line-height: 1.2;
     border: 0;
     cursor: pointer;
     font-family: var(--font-mono);
@@ -1851,19 +1852,30 @@ body.is-contact-open .contact-phone-wrapper {
     box-shadow: 0 4px 14px rgba(20, 20, 20, 0.2);
   }
 
-  /* Narrower, shorter slides column so there's room around it to tap out */
+  /* Nav row on top, then the slides column below it with a clear gap.
+     Nav and slides share the same 10vw side edges. */
+  body .doodle-lightbox {
+    --lb-nav-top: 5vh;
+    --lb-nav-h: 27px;
+    --lb-gap: 22px;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  /* Narrower slides column so there's room around it to tap out */
   .doodle-lightbox .doodle-lightbox__content,
   .doodle-lightbox.has-live .doodle-lightbox__content {
     width: 80vw;
-    max-height: 76vh;
-    margin-top: 8vh;
+    margin-top: calc(var(--lb-nav-top) + var(--lb-nav-h) + var(--lb-gap));
+    max-height: calc(100dvh - var(--lb-nav-top) - var(--lb-nav-h) - var(--lb-gap) - 5vh);
   }
 
-  /* Keep "see live" from colliding with the back button */
   .doodle-lightbox__live {
+    top: var(--lb-nav-top);
     left: auto;
-    right: 6vw;
+    right: 10vw;
     transform: none;
+    line-height: 1.2;
   }
 }
 
