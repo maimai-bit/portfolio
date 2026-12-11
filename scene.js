@@ -385,18 +385,53 @@ if (phoneLink) {
     }
   }
 
-  // Once the zoom-in finishes, drop the laptop's GPU layers so the browser repaints it
-  // sharply at the zoomed size (mobile Safari otherwise just upscales a small bitmap)
+  // Sharp zoom: the zoom-in animates with a CSS transform, but a scaled-up element is
+  // drawn from a small bitmap on mobile browsers (blurry). Once the animation ends, swap
+  // the transform for the real size: the stage is laid out at the zoomed width in the
+  // exact same spot, so everything is rendered natively sharp. Undone before zooming out.
+  const zoomStage = document.getElementById("desk-stage");
+  const LAPTOP_ZOOM_MS = prefersReducedMotion ? 0 : 900;
   let laptopSettleTimer = null;
+
+  function settleLaptopZoom() {
+    if (!zoomStage || !document.body.classList.contains("is-laptop-open")) return;
+    document.body.classList.add("is-laptop-settled");
+    const rect = zoomStage.getBoundingClientRect();
+    const zoom = rect.width / zoomStage.offsetWidth;
+    Object.assign(zoomStage.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      maxHeight: "none",
+      margin: "0",
+      transform: "none",
+      transition: "none",
+    });
+    zoomStage.style.setProperty("--laptop-zoom", String(zoom));
+  }
+
+  function unsettleLaptopZoom() {
+    if (!zoomStage || !document.body.classList.contains("is-laptop-settled")) return;
+    // Back to the transformed state (identical on screen), so the zoom-out can animate
+    ["position", "left", "top", "width", "max-height", "margin", "transform", "--laptop-zoom"].forEach(
+      (prop) => zoomStage.style.removeProperty(prop)
+    );
+    void zoomStage.offsetWidth;
+    zoomStage.style.removeProperty("transition");
+    document.body.classList.remove("is-laptop-settled");
+  }
+
+  window.addEventListener("resize", () => {
+    if (!document.body.classList.contains("is-laptop-settled")) return;
+    unsettleLaptopZoom();
+    settleLaptopZoom();
+  });
 
   function openLaptopOnTable() {
     if (!laptopBtn) return;
     window.clearTimeout(laptopSettleTimer);
-    laptopSettleTimer = window.setTimeout(() => {
-      if (document.body.classList.contains("is-laptop-open")) {
-        document.body.classList.add("is-laptop-settled");
-      }
-    }, prefersReducedMotion ? 0 : 900);
+    laptopSettleTimer = window.setTimeout(settleLaptopZoom, LAPTOP_ZOOM_MS);
     clearPhoneTimers();
     phoneLink.classList.remove("is-buzzing", "has-message");
     closeLaptopWebView();
@@ -409,7 +444,7 @@ if (phoneLink) {
     if (!laptopBtn || !document.body.classList.contains("is-laptop-open")) return;
     closeLaptopWebView();
     window.clearTimeout(laptopSettleTimer);
-    document.body.classList.remove("is-laptop-settled");
+    unsettleLaptopZoom();
     document.body.classList.remove("is-laptop-open");
     laptopBtn.setAttribute("aria-expanded", "false");
     laptopFoldersEl?.setAttribute("aria-hidden", "true");

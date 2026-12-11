@@ -1911,6 +1911,11 @@ body.is-laptop-settled .item-laptop:active {
   transform: none !important;
 }
 
+/* While laid out at the zoomed size, scale the one fixed-px size inside the screen */
+body.is-laptop-settled .laptop-web-back {
+  max-width: calc(24px * var(--laptop-zoom, 1));
+}
+
 body.is-laptop-settled .laptop-screen-web,
 body.is-laptop-settled .item-laptop.is-web-view .laptop-screen-web {
   will-change: auto;
